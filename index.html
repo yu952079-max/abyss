@@ -407,7 +407,7 @@ function frame(t){
 }
 function frameBody(t){lastFr=performance.now();const t0=lastFr;
   const rd=Math.min((t-last)/1000||0,.05);last=t;now+=rd;
-  ft+=(rd*1000-ft)*.05;if(state==='play'&&ft>24&&t>qLock){Q=Math.max(.55,Q*.85);DG.qe++;qLock=t+3000;ft=16;resize()}
+  ft+=(rd*1000-ft)*.05;if(DG.auto&&state==='play'&&ft>24&&t>qLock){Q=Math.max(.55,Q*.85);DG.qe++;qLock=t+3000;ft=16;resize()}
   if(msgT>0)msgT-=rd;
   if(state==='play'){if(stop>0)stop-=rd;else update(rd)}
   const t1=performance.now();
@@ -419,7 +419,7 @@ function frameBody(t){lastFr=performance.now();const t0=lastFr;
 let raf=0,loopOn=false,sizeOk=false,crashed=false,lastFr=0,rzR=0,rtry=0,wdl=false,crashHtml='',ERR=[];
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 /* ---------- 性能诊断（diag-1） ---------- */
-const DG={ver:'diag-1',show:1,glow:1,nobgm:0,cap:1400000,fcap:0,run:0,last:0,wi:0,wc:0,k:0,qe:0,rs:0,vis:0,lt0:0,rec:0,act:0,rt0:0,rn:0,lt:0,ls:0,lm:0,mxe:0,mxb:0,mxf:0,mxk:0,h0:'n/a',b0:'',q0:1,from:'',bat:null,report:'',s:{med:16.7,p95:16.7,jk:0,ua:0,um:0,da:0,dm:0}};
+const DG={ver:'diag-2',auto:0,show:1,glow:1,nobgm:0,cap:1400000,fcap:0,run:0,last:0,wi:0,wc:0,k:0,qe:0,rs:0,vis:0,lt0:0,rec:0,act:0,rt0:0,rn:0,lt:0,ls:0,lm:0,mxe:0,mxb:0,mxf:0,mxk:0,h0:'n/a',b0:'',q0:1,from:'',bat:null,report:'',s:{med:16.7,p95:16.7,jk:0,ua:0,um:0,da:0,dm:0}};
 const WI=new Float32Array(120),WU=new Float32Array(120),WD=new Float32Array(120),TMP=new Float32Array(120),RI=new Float32Array(4800),RU=new Float32Array(4800),RD=new Float32Array(4800);
 function gd(i,x,y,w,h){if(DG.glow)ctx.drawImage(i,x,y,w,h)}
 try{navigator.getBattery&&navigator.getBattery().then(b=>{DG.bat=b})}catch(_){}
@@ -459,7 +459,7 @@ function dgFinish(){
     '深渊回廊 诊断报告 '+DG.ver,
     '设备: '+navigator.userAgent.replace(/^Mozilla\/5\.0 /,'').slice(0,90),
     '屏幕 '+screen.width+'x'+screen.height+' DPR '+(devicePixelRatio||1)+' 核心 '+(navigator.hardwareConcurrency||'?')+' 内存 '+(navigator.deviceMemory||'?')+'GB',
-    '设置: 发光 '+(DG.glow?'开':'关')+' / BGM '+(DG.nobgm?'关':'开')+' / 声音 '+(sndOn?'开':'关')+' / 像素上限 '+(DG.cap/1e6)+'M / 帧率上限 '+(DG.fcap||'不限'),
+    '设置: 发光 '+(DG.glow?'开':'关')+' / BGM '+(DG.nobgm?'关':'开')+' / 声音 '+(sndOn?'开':'关')+' / 像素上限 '+(DG.cap/1e6)+'M / 帧率上限 '+(DG.fcap||'不限')+' / 自动降画质 '+(DG.auto?'开':'关'),
     '画布 '+cv.width+'x'+cv.height+' 画质 '+Q.toFixed(2)+'（起始 '+DG.q0.toFixed(2)+'，自动降级 '+DG.qe+' 次）',
     '电量: '+DG.b0+' → '+batTxt(),
     '时长 '+f1(sec)+'s 有效帧 '+n+'（平均 '+f1(n/sec)+' fps）',
@@ -481,6 +481,7 @@ function dgHtml(){
     +o('bgm','背景音乐',DG.nobgm?'关':'开')
     +o('cap','画布像素上限',(DG.cap/1e6)+'M（越低越流畅，越模糊）')
     +o('fps','帧率上限',DG.fcap?DG.fcap+' fps':'不限')
+    +o('auto','自动降画质',DG.auto?'开（会重建背景，可能引起卡顿）':'关（默认）')
     +o('rec','录制 30 秒','点击后继续游戏并开始录制')
     +'<button class="go" data-g="back">继续游戏</button></div>';
 }
@@ -489,6 +490,7 @@ function dgAct(b){
   const k=b.dataset.g;
   if(k==='live')DG.show^=1;
   else if(k==='glow')DG.glow^=1;
+  else if(k==='auto')DG.auto^=1;
   else if(k==='bgm')DG.nobgm^=1;
   else if(k==='cap'){DG.cap=DG.cap===1400000?900000:DG.cap===900000?600000:1400000;resize()}
   else if(k==='fps')DG.fcap=DG.fcap===0?60:DG.fcap===60?30:0;
