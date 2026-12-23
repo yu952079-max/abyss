@@ -175,7 +175,19 @@ const UP=[
 const need=()=>12+floor*2;
 
 /* ---------- 流程 ---------- */
+/* ---------- 战报记录 ---------- */
+const NM={bat:'小怪',brute:'大块头',spit:'远程怪',boss:'守层者'};
+let RUN=null,SRC='';
+const newRun=()=>({t:0,ft:0,bt:0,dmg:{},up:[],fl:[],hits:[],end:''});
+function runText(r){if(!r)return '无';
+  return ['第 '+r.floor+' 层 · 时长 '+Math.round(r.t)+'s · 击败 '+r.kills+' · '+(r.end||'进行中'),
+  '受伤来源: '+(Object.entries(r.dmg).sort((a,b)=>b[1]-a[1]).map(x=>x[0]+' '+Math.round(x[1])).join('，')||'无'),
+  '最后几次受击: '+(r.hits.join(' → ')||'无'),
+  '过层用时(总/Boss): '+(r.fl.join('，')||'无'),
+  '强化: '+(r.up.join('、')||'无')].join('\n')}
+const lastRun=()=>{try{return JSON.parse(localStorage.getItem('abyss-run'))}catch(e){return null}};
 function start(){
+  RUN=newRun();
   P={x:W/2,y:H/2,r:15,hp:100,mx:100,sp:235,dm:18,cd:.5,t:0,rg:105,ar:1,lk:0,mg:110,inv:0,face:0,dt:0,dx:0,dy:0,dc:0,dcd:1.2,xp:0,xn:6};
   picks=null;P.pend=0;P.mx+=M.hp*12;P.hp=P.mx;P.dm+=M.dm*2;P.sp*=1+M.sp*.03;P.mg+=M.mg*12;P.rv=M.rv;P.cr=.1+M.cr*.03;P.lk=M.lk;P.boom=M.bx*14;P.ch=-1;P.ds=0;P.lg=0;P.lc=0;P.fa=0;P.dcd=1.6*(1-M.cd*.06);P.bm=1+M.bn*.12;combo=0;comboT=0;initAC();
   E=[];O=[];B=[];K=[];F=[];FX=[];FL=[];floor=1;kills=0;fk=0;boss=null;hue=265;spT=.5;state='play';
@@ -200,15 +212,15 @@ function xfer(b){
 function pause(){if(state==='play')stOpen()}
 function resume(){if(state!=='pause')return;ST.open=0;state='play';$('ov').style.display='none';initAC()}
 function showReady(){state='ready';scr('<h2>深渊回廊</h2><p>左半屏按住拖动移动，角色会自动挥剑。右下角按住「重击」蓄力，松开向前冲斩：伤害更高，途中无敌，并在路径上留下灼烧火焰。电脑：空格蓄力。</p><p>清理敌群后守层者会现身，击败它即可深入下一层。最深记录：第 '+Math.max(1,best)+' 层。</p><button class="go">进入回廊</button>')}
-function die(){vib(60);ST.open=0;state='dead';sfx('hurt');best=Math.max(best,floor);
+function die(){vib(60);if(RUN){RUN.floor=floor;RUN.kills=kills;RUN.end=P.hp<=0?'死于'+RUN.last+(boss?'（Boss 战中）':''):'主动结束';try{localStorage.setItem('abyss-run',JSON.stringify(RUN))}catch(e){}}ST.open=0;state='dead';sfx('hurt');best=Math.max(best,floor);
   const g=floor*4+Math.floor(kills/5);M.sh+=g;saveM();
-  scr('<h2>你倒在回廊中</h2><p>抵达第 '+floor+' 层，击败 '+kills+' 个敌人。最深记录：第 '+best+' 层。</p><p>获得深渊遗产 +'+g+'，可在下方永久强化。</p><button class="go">再来一次</button>')}
+  scr('<h2>你倒在回廊中</h2><p>'+(RUN?RUN.end:'')+'</p><p>抵达第 '+floor+' 层，击败 '+kills+' 个敌人。最深记录：第 '+best+' 层。</p><p>获得深渊遗产 +'+g+'，可在下方永久强化。</p><button class="go">再来一次</button>')}
 let picks=null,upShown=0;
 function levelUp(){P.pend++;sfx('lv')}
 function upSync(){const on=state==='play'&&P&&P.pend>0,el=$('up');
   if(on&&!picks){picks=UP.map((u,i)=>i).sort(()=>Math.random()-.5).slice(0,3);upLock=performance.now()+350;el.innerHTML=picks.map(i=>'<button data-u="'+i+'"><b>'+UP[i][0]+'</b><span>'+UP[i][1]+'</span></button>').join('')}
   if(on!==!!upShown){upShown=on;el.style.display=on?'flex':'none'}}
-function choose(i){if(state!=='play'||!picks||performance.now()<upLock)return;UP[i][2](P);P.pend--;picks=null;upSync()}
+function choose(i){if(state!=='play'||!picks||performance.now()<upLock)return;UP[i][2](P);RUN&&RUN.up.push(UP[i][0]);P.pend--;picks=null;upSync()}
 $('up').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();choose(+b.dataset.u)}});
 addEventListener('keydown',e=>{if(picks&&'123'.includes(e.key))choose(picks[e.key-1])});
 $('pn').addEventListener('click',e=>{
@@ -223,7 +235,7 @@ $('pn').addEventListener('click',e=>{
   else if(b.dataset.q)die();
   else start();
 });
-function nextFloor(){floor++;fk=0;boss=null;E.length=0;B.length=0;P.hp=Math.min(P.mx,P.hp+P.mx*.3);hue=(hue+37)%360;makeBg();sfx('fl');say('深入第 '+floor+' 层',1.8);spT=1.2}
+function nextFloor(){if(RUN){RUN.fl.push(floor+'层 '+Math.round(RUN.t-RUN.ft)+'/'+Math.round(RUN.bt)+'s');RUN.ft=RUN.t;RUN.bt=0}floor++;fk=0;boss=null;E.length=0;B.length=0;P.hp=Math.min(P.mx,P.hp+P.mx*.3);hue=(hue+37)%360;makeBg();sfx('fl');say('深入第 '+floor+' 层',1.8);spT=1.2}
 
 /* ---------- 生成与战斗 ---------- */
 function spawn(k,x,y){
@@ -232,10 +244,10 @@ function spawn(k,x,y){
   const hp=t.hp(floor),e={k,t,x,y,r:t.r,hp,mx:hp,sp:t.sp(floor)*(k==='bat'?.9+Math.random()*.2:1),dm:t.dm(floor),hit:0,kx:0,ky:0,sh:1.2+Math.random(),b2:5,dead:false};
   E.push(e);return e;
 }
-function shoot(x,y,ux,uy,sp,dm){if(B.length>240)return;B.push({x,y,vx:ux*sp,vy:uy*sp,dm,dead:false})}
+function shoot(x,y,ux,uy,sp,dm){if(B.length>240)return;B.push({src:NM[SRC]+'弹幕',x,y,vx:ux*sp,vy:uy*sp,dm,dead:false})}
 function burst(x,y,c,n){for(let i=0;i<n&&K.length<110;i++){const a=Math.random()*TAU,s=40+Math.random()*140;K.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.3+Math.random()*.3,c})}}
 function float(x,y,s,c){if(F.length<30)F.push({x,y,s,c,t:.6})}
-function hurt(n){vib(18);P.hp-=n;P.inv=.7;flash=.2;shake=9;sfx('hurt');burst(P.x,P.y,'#ff718d',10);float(P.x,P.y-24,'-'+Math.ceil(n),'#ff8098');if(P.hp<=0){if(P.rv>0){P.rv--;P.hp=P.mx*.5;P.inv=2;shake=18;B.length=0;for(const e of E){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;e.kx+=dx/d*900;e.ky+=dy/d*900}burst(P.x,P.y,'#8bd9e8',30);sfx('lv');say('不灭之力：复活',1.6)}else die()}}
+function hurt(n,src){vib(18);if(RUN){RUN.dmg[src]=(RUN.dmg[src]||0)+n;RUN.hits.push(src+' -'+Math.ceil(n)+'（剩 '+Math.max(0,Math.ceil(P.hp-n))+'）');if(RUN.hits.length>4)RUN.hits.shift();RUN.last=src}P.hp-=n;P.inv=.7;flash=.2;shake=9;sfx('hurt');burst(P.x,P.y,'#ff718d',10);float(P.x,P.y-24,'-'+Math.ceil(n),'#ff8098');if(P.hp<=0){if(P.rv>0){P.rv--;P.hp=P.mx*.5;P.inv=2;shake=18;B.length=0;for(const e of E){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;e.kx+=dx/d*900;e.ky+=dy/d*900}burst(P.x,P.y,'#8bd9e8',30);sfx('lv');say('不灭之力：复活',1.6)}else die()}}
 function kill(e){
   e.dead=true;kills++;fk++;combo++;comboT=2;P.hp=Math.min(P.mx,P.hp+P.lk);
   const n=e.k==='boss'?10:e.k==='brute'?3:e.k==='spit'?2:1;
@@ -330,7 +342,7 @@ function update(dt){
   }
 
   for(let i=0;i<E.length;i++){
-    const e=E[i];if(e.dead)continue;
+    const e=E[i];if(e.dead)continue;SRC=e.k;
     const dx=P.x-e.x,dy=P.y-e.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;let m=1;
     if(e.k==='spit'){m=d>250?1:d<180?-.8:0;e.sh-=dt;if(e.sh<=0&&d<520){e.sh=2.1;shoot(e.x,e.y,ux,uy,200,e.dm)}}
     else if(e.k==='boss'){
@@ -344,14 +356,14 @@ function update(dt){
     e.x+=(ux*e.sp*m+e.kx)*dt;e.y+=(uy*e.sp*m+e.ky)*dt;
     const f=1-Math.min(1,dt*9);e.kx*=f;e.ky*=f;e.hit=Math.max(0,e.hit-dt);e.bt-=dt;
     for(let j=i+1;j<E.length;j++){const o=E[j];if(o.dead)continue;const ax=o.x-e.x,ay=o.y-e.y,ad=Math.hypot(ax,ay),mn=(e.r+o.r)*.8;if(ad<mn&&ad>.01){const p=(mn-ad)*.5/ad;e.x-=ax*p;e.y-=ay*p;o.x+=ax*p;o.y+=ay*p}}
-    if(P.inv<=0&&d<e.r+P.r){hurt(e.dm);if(state!=='play')return}
+    if(P.inv<=0&&d<e.r+P.r){hurt(e.dm,NM[e.k]+'撞击');if(state!=='play')return}
   }
   pack(E);
 
   for(const b of B){
     b.x+=b.vx*dt;b.y+=b.vy*dt;
     if(b.x<-30||b.x>W+30||b.y<-30||b.y>H+30){b.dead=true;continue}
-    if(P.inv<=0&&Math.hypot(b.x-P.x,b.y-P.y)<P.r+6){b.dead=true;hurt(b.dm);if(state!=='play')return}
+    if(P.inv<=0&&Math.hypot(b.x-P.x,b.y-P.y)<P.r+6){b.dead=true;hurt(b.dm,b.src);if(state!=='play')return}
   }
   pack(B);
 
@@ -465,6 +477,7 @@ function frameBody(t){lastFr=performance.now();const t0=lastFr;
   ft+=(rd*1000-ft)*.05;if(DG.auto&&state==='play'&&ft>24&&t>qLock){Q=Math.max(.55,Q*.85);DG.qe++;qLock=t+3000;ft=16;resize()}
   if(msgT>0)msgT-=rd;
   upSync();
+  if(state==='play'&&RUN){RUN.t+=rd;if(boss)RUN.bt+=rd;RUN.floor=floor;RUN.kills=kills}
   if(state==='play'){if(stop>0)stop-=rd;else update(rd)}
   const t1=performance.now();
   draw();
@@ -525,6 +538,9 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
+    '版本 2026-12-23b | 贴图 '+Object.keys(SPR).length+'/5',
+    '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
+    '--- 上一局结束时 ---',runText(lastRun()),
     '峰值 敌 '+DG.mxe+' 弹 '+DG.mxb+' 火 '+DG.mxf+' 粒 '+DG.mxk+' | 切后台 '+DG.vis+' 次，重算尺寸 '+DG.rs+' 次'
   ].join('\n');
   panel('<h2>诊断报告</h2><p>复制后发给我。</p><textarea id="sv" readonly style="height:210px">'+esc(DG.report)+'</textarea><div class="ch"><button data-g="cp">复制报告</button><button data-g="back">返回游戏</button></div>');
