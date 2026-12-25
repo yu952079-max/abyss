@@ -65,6 +65,7 @@ html,body{margin:0;height:100%;background:#0d0b16;overflow:hidden;color:var(--in
 #ov.lob #pn{width:100%;height:100%;max-height:none;background:none;border:0;box-shadow:none;border-radius:0;padding:0;overflow:hidden}
 #lob{position:relative;width:100%;height:100%;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1.1fr);gap:8px;padding:56px calc(14px + env(safe-area-inset-right,0px)) 14px calc(14px + env(safe-area-inset-left,0px))}
 #lob:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 118px,color-mix(in srgb,var(--acc) 9%,transparent) 118px 132px);mask:linear-gradient(#000,transparent 75%)}
+#pn #lob #ver{width:auto;background:none;border:0;padding:4px 0;margin:0;z-index:1}
 #ver,#shd{position:absolute;top:16px;font-size:13px;color:var(--hi)}#ver{left:16px}#shd{right:76px}
 .side{display:flex;flex-direction:column;justify-content:center;gap:10px;position:relative}
 #pn .side button{background:color-mix(in srgb,var(--sur) 70%,transparent);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent);border-radius:3px;border-left:3px solid var(--acc);font-size:14px;padding:11px}
@@ -154,7 +155,7 @@ const SND={swing:'T2dnUwACAAAAAAAAAABiDYEVAAAAABYGq0QBHgF2b3JiaXMAAAAAAoC7AAAAAA
 let decoded=false;
 function decodeSnd(){if(decoded||!AC)return;decoded=true;for(const k in SND){const u=Uint8Array.from(atob(SND[k]),c=>c.charCodeAt(0));AC.decodeAudioData(u.buffer,b=>BUF[k]=b,()=>{})}}
 function sfx(k){if(!sndOn)return;const n=performance.now();if(n-(lt[k]||0)<70)return;lt[k]=n;
-  const b=BUF[SM[k]];if(b&&AC){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=k==='swing'?.3:k==='kill'?.45:.7;s.connect(g);g.connect(GS||AC.destination);s.start();return}
+  const b=BUF[SM[k]];if(b&&AC){const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=k==='swing'?.3:k==='kill'?.45:k==='lv'||k==='die'?.504:.7;s.connect(g);g.connect(GS||AC.destination);s.start();return}
   if(k==='hit')tone(200,.08,'sawtooth',.03);else if(k==='kill')tone(640+Math.min(combo,24)*28,.1,'triangle',.035);else if(k==='hurt')tone(110,.18,'square',.04);
   else if(k==='dash')tone(300,.09,'triangle',.03);else if(k==='lv'){tone(520,.12,'sine',.035);setTimeout(()=>tone(780,.15,'sine',.035),100)}else if(k==='fl')tone(330,.25,'triangle',.035)}
 
@@ -185,7 +186,7 @@ const MU_EL=new Audio();MU_EL.loop=true;MU_EL.src='bgm.mp3';
 if(location.protocol.startsWith('http'))fetch('bgm.mp3').then(r=>r.ok?r.blob():null).then(x=>{if(x&&MU_EL.paused)MU_EL.src=URL.createObjectURL(x)}).catch(()=>{});
 function bgm2(){
   const on=sndOn&&!DG.nobgm&&state==='play'&&M.vb>0&&!document.hidden;
-  MU_EL.volume=Math.min(1,M.vb/100*.7);
+  MU_EL.volume=Math.min(1,M.vb/100*.665);
   if(on&&MU_EL.paused)MU_EL.play().catch(()=>{});else if(!on&&!MU_EL.paused)MU_EL.pause();
 }
 document.addEventListener('visibilitychange',bgm2);
@@ -235,8 +236,14 @@ const TH=[['#10111f','#1d1d36','#2c2b4c','#a69ae8','#d9d4f2','午夜蓝紫'],['#
 function theme(){const t=TH[M.th|0]||TH[0];['bg','sur','sur2','acc','hi'].forEach((k,i)=>document.documentElement.style.setProperty('--'+k,t[i]))}
 theme();
 const skin=d=>SKINS[((M.sk2|0)+d+SKINS.length)%SKINS.length];
+const LOG=[
+['12-25d',['新增更新日志']],
+['12-25a～c',['BGM 换成《水木清华》，换用新音效','大头清晰度优化','调低升级、死亡和背景音乐音量']],
+['12-23f～k',['全新大厅，左右滑动换大头','四套主题配色','新局内界面和地板','设置页缩小居中，开关改为滑块','屏幕晃动可关闭，移除震动']],
+['12-23b～e',['战报记录死因和过层用时','34 款皮肤']],
+['更早',['大头贴图、技能树、升级不暂停']]];
 function lobby(){const im=(d,c)=>'<img class="'+c+'" src="'+skin(d)+'" alt="" draggable="false">';
-  return '<div id="lob"><span id="ver">版本 2026-12-25a</span><span id="shd">深渊遗产 '+M.sh+'</span><div class="side"><button data-w="help">玩法说明与署名</button><button data-w="rec">上局战报</button><button data-w="rec">最深记录 第 '+Math.max(1,best)+' 层</button></div>'+
+  return '<div id="lob"><button id="ver" data-w="log">版本 2026-12-25d · 更新日志 ›</button><span id="shd">深渊遗产 '+M.sh+'</span><div class="side"><button data-w="help">玩法说明与署名</button><button data-w="rec">上局战报</button><button data-w="rec">最深记录 第 '+Math.max(1,best)+' 层</button></div>'+
   '<div id="car">'+im(-1,'sd')+im(0,'cu')+im(1,'sd')+'<button class="pv" data-w="p" aria-label="上一个">‹</button><button class="num" data-w="open">'+((M.sk2|0)+1)+' / '+SKINS.length+'</button><button class="nx" data-w="n" aria-label="下一个">›</button></div>'+
   '<div class="side r"><button data-w="tree">技能树</button><button data-w="open">全部皮肤</button><button class="go">进入回廊</button></div></div>'}
 function flip(d){M.sk2=((M.sk2|0)+d+SKINS.length)%SKINS.length;saveM();loadSpr('hero',SKINS[M.sk2]);
@@ -286,6 +293,7 @@ $('pn').addEventListener('click',e=>{
   else if(b.dataset.w==='p'||b.dataset.w==='n')flip(b.dataset.w==='p'?-1:1);
   else if(b.dataset.w==='tree')tree();
   else if(b.dataset.w==='home')home();
+  else if(b.dataset.w==='log')panel('<h2>更新日志</h2>'+LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')+'<button class="go" data-x="back">返回</button>');
   else if(b.dataset.w==='help')panel('<h2>玩法说明</h2><p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p><p>音乐：《水木清华》sleepyyer（授权使用）<br>音效：Kenney（CC0）</p><button class="go" data-x="back">返回</button>');
   else if(b.dataset.w==='rec')panel('<h2>上局战报</h2><p style="white-space:pre-line">'+runText(lastRun())+'</p><button class="go" data-x="back">返回</button>');
   else if(b.dataset.w!==undefined){const w=b.dataset.w;
@@ -613,7 +621,7 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-25a | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-25d | 贴图 '+Object.keys(SPR).length+'/5',
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
     '峰值 敌 '+DG.mxe+' 弹 '+DG.mxb+' 火 '+DG.mxf+' 粒 '+DG.mxk+' | 切后台 '+DG.vis+' 次，重算尺寸 '+DG.rs+' 次'
