@@ -217,13 +217,28 @@ const mkBgm=src=>{const a=new Audio();a.loop=true;a.src=src;
 const MU_EL=mkBgm('bgm.mp3'),LB_EL=mkBgm('lobby.mp3');
 addEventListener('contextmenu',e=>{if(!e.target.closest('textarea'))e.preventDefault()});
 for(const id of ['c','t','dash'])$(id).addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+/* 淡入淡出与结算留白；苹果网页不允许脚本改音量，改走增益节点 */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const TR=[{el:MU_EL,v:0,g:null},{el:LB_EL,v:0,g:null}];
+let mode=1,hold=0,tk=performance.now(),inDur=2,outDur=.8,opened=false;
+function setV(t){if(t.g)t.g.gain.value=t.v;else t.el.volume=Math.max(0,Math.min(1,t.v))}
+function iosOpen(){if(!IOS||opened)return;initAC();if(!AC)return;opened=true;
+  for(const t of TR){try{t.g=AC.createGain();t.g.gain.value=0;AC.createMediaElementSource(t.el).connect(t.g);t.g.connect(AC.destination)}catch(e){t.g=null}
+    const r=t.el.play();r&&r.then(()=>{if(t.v===0)t.el.pause()}).catch(()=>{opened=false})}}
 function bgm2(){
-  const on=sndOn&&!DG.nobgm&&M.vb>0&&!document.hidden,fight=state==='play'||state==='pause';
-  const use=fight?MU_EL:LB_EL,off=fight?LB_EL:MU_EL;
-  MU_EL.volume=Math.min(1,M.vb/100*.605);LB_EL.volume=Math.min(1,M.vb/100*.914);
-  if(!off.paused)off.pause();
-  if(on&&use.paused)use.play().catch(()=>{});else if(!on&&!use.paused)use.pause();
+  const now=performance.now(),dt=Math.min(.2,(now-tk)/1000);tk=now;
+  const on=sndOn&&!DG.nobgm&&M.vb>0&&!document.hidden,m=state==='play'||state==='pause'?0:1;
+  if(m!==mode){const end=m===1&&state==='dead';outDur=end?.8:.4;inDur=m===1?2:.8;hold=end?now+800+(P&&P.hp<=0?1500:800):0;mode=m}
+  const full=M.vb/100*(mode===0?.605:.914),goal=full*(ST.open?.3:1);
+  TR.forEach((t,i)=>{
+    if(!on){if(!t.el.paused)t.el.pause();return}
+    const want=i===mode&&now>=hold?goal:0,step=Math.max(full,.05)*dt/(want>t.v?(ST.open||t.v>goal*.25?.5:inDur):(i===mode?.5:outDur));
+    t.v=want>t.v?Math.min(want,t.v+step):Math.max(want,t.v-step);setV(t);
+    if(t.v>0&&t.el.paused)t.el.play().catch(()=>{t.v=0});else if(t.v===0&&want===0&&!t.el.paused)t.el.pause();
+    else if(want>0&&t.el.paused)t.el.play().catch(()=>{});
+  });
 }
+addEventListener('pointerup',iosOpen,true);
 addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#pn button,#st,#up button')){initAC();sfx('btn')}},true);
 document.addEventListener('visibilitychange',bgm2);
 addEventListener('pointerdown',bgm2);addEventListener('keydown',bgm2);
@@ -274,6 +289,7 @@ function theme(){const t=TH[M.th|0]||TH[0];['bg','sur','sur2','acc','hi'].forEac
 theme();
 const skin=d=>SKINS[((M.sk2|0)+d+SKINS.length)%SKINS.length];
 const LOG=[
+['12-26d',['背景音乐淡入淡出，结算时留白','打开设置时音乐压低','适配苹果网页音量']],
 ['12-26c',['新增按键音效','大厅与战斗使用不同背景音乐','战斗音乐音量调低']],
 ['12-26b',['主界面支持多指点击','结算页缩小','画面新增画质、光效档位','性能诊断页重排']],
 ['12-26a',['二级页面改为左侧导航、内容居中','音量改为加减按钮','战报分页查看','主界面右上角显示最深层数']],
@@ -348,7 +364,7 @@ $('pn').addEventListener('click',e=>{
   else if(b.dataset.w==='p'||b.dataset.w==='n')flip(b.dataset.w==='p'?-1:1);
   else if(b.dataset.w==='tree')tree();
   else if(b.dataset.w==='home')home();
-  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-26c</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
+  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-26d</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
   else if(b.dataset.w==='help')panel(page('玩法说明','','<p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p>'));
   else if(b.dataset.w==='rec')recPage();
   else if(b.dataset.w!==undefined){const w=b.dataset.w;
@@ -678,7 +694,7 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-26c | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-26d | 贴图 '+Object.keys(SPR).length+'/5',
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
     '峰值 敌 '+DG.mxe+' 弹 '+DG.mxb+' 火 '+DG.mxf+' 粒 '+DG.mxk+' | 切后台 '+DG.vis+' 次，重算尺寸 '+DG.rs+' 次'
