@@ -147,7 +147,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 .skins em{position:absolute;right:4px;bottom:2px;font-style:normal;font-size:11px;color:var(--hi)}
 .pg section img.big{display:block;height:150px;max-width:100%;margin:0 auto;object-fit:contain}
 .price{text-align:center}.price s{opacity:.5;margin-right:8px}.pg section .go{display:block;width:220px;margin:8px auto 0}
-#ult{border:0;background:conic-gradient(var(--acc) var(--p,0deg),#ffffff26 0);color:#fff;text-shadow:0 1px 3px #000}
+#ult{padding:0;line-height:1}#ult b{display:block;font-size:11px;margin-top:1px}#ult{border:0;background:conic-gradient(var(--acc) var(--p,0deg),#ffffff26 0);color:#fff;text-shadow:0 1px 3px #000}
 #ult.ready{box-shadow:0 0 0 3px var(--hi),0 0 16px var(--acc)}
 #pn .pg nav button.bk{background:none;border:0;color:#fff;font-size:12px;padding:2px 4px;text-align:left}
 #up.mid{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(80vw,620px)}
@@ -160,7 +160,7 @@ img{-webkit-user-drag:none;pointer-events:none}
 <button id="dash" aria-label="冲刺"><div id="df"></div><span>重击</span></button>
 <button id="st" aria-label="设置"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="8" stroke-width="4" stroke-dasharray="3.4 2.883"/><circle cx="12" cy="12" r="6.2" stroke-width="2"/><circle cx="12" cy="12" r="2.2" stroke-width="1.6"/></svg></button>
 <div id="rot">横屏游玩体验更好</div>
-<div id="up"></div><button id="ult">万剑</button><div id="dlg"></div>
+<div id="up"></div><button id="ult" aria-label="万剑归宗"><svg viewBox="0 0 48 34" width="42" height="30" fill="#fff" stroke="#3a2410" stroke-width=".8"><g id="sw"><path id="bl" d="M24 1l3 6v17h-6V7zM17 24h14v3h-5v6h-4v-6h-5z"/></g><use href="#bl" transform="translate(-13 7) rotate(-22 24 17) scale(.8)"/><use href="#bl" transform="translate(23 2) rotate(22 24 17) scale(.8)"/></svg><b id="ultn">0/30</b></button><div id="dlg"></div>
 <div id="ov"><div id="pn"></div></div>
 <script>
 (()=>{
@@ -327,6 +327,7 @@ const skin=d=>SKINS[(V+d+SKINS.length)%SKINS.length];
 const numText=()=>owns(V)?(V+1)+' / '+SKINS.length:'解锁 8 遗产';
 function preview(i){const has=owns(i);panel(page('皮肤预览','<p>深渊遗产<br><b style="font-size:24px">'+M.sh+'</b></p>','<img class="big" src="'+SKINS[i]+'" alt="">'+(has?'':'<p class="price"><s>原价 10</s> 折扣价 8 遗产</p>')+'<button class="go" data-buy="'+i+'"'+(i===M.sk2||(!has&&M.sh<8)?' disabled':'')+'>'+(i===M.sk2?'使用中':has?'使用':M.sh<8?'遗产不足':'解锁并使用')+'</button>','<button data-w="open">‹ 皮肤</button><button data-x="back">回大厅</button>'))}
 const LOG=[
+['12-28b',['万剑按钮换成图标','剑气重画','修复选卡和设置页画面抖动']],
 ['12-28a',['取消经验，改为过层三选一','加点新增回血、荆棘','剑术需通关解锁并购买，新增回风斩月','持续伤害：流血、灼烧蔓延、毒沼','剑气外观重做']],
 ['12-27g',['困难模式强度小幅回调']],
 ['12-27f',['万剑归宗显示充能','删减 7 个皮肤（已购退还）','加点价格改为小幅递增，差价退还','加点与天赋同级切换','移除冲撞预警条']],
@@ -401,7 +402,7 @@ function die(){if(RUN){RUN.floor=floor;RUN.kills=kills;RUN.end=P.hp<=0?'死于'+
 let picks=null,upShown=0;
 function levelUp(){P.pend++;sfx('lv')}
 function upSync(){$('up').classList.toggle('mid',state==='up');const u=state==='play'&&P&&P.t0===2,ub=$('ult');ub.style.display=u?'block':'none';
-  if(u){const v=Math.min(30,P.en);ub.classList.toggle('ready',v>=30);ub.style.setProperty('--p',v/30*360+'deg');ub.textContent=v>=30?'万剑':v+'/30'}
+  if(u){const v=Math.min(30,P.en);ub.classList.toggle('ready',v>=30);ub.style.setProperty('--p',v/30*360+'deg');$('ultn').textContent=v+'/30'}
   const on=(state==='play'||state==='up')&&P&&P.pend>0,el=$('up');
   if(on&&!picks){picks=UP.map((u,i)=>i).sort(()=>Math.random()-.5).slice(0,3);upLock=performance.now()+350;el.innerHTML=picks.map(i=>'<button data-u="'+i+'"><b>'+UP[i][0]+'</b><span>'+UP[i][1]+'</span></button>').join('')}
   if(on!==!!upShown){upShown=on;el.style.display=on?'flex':'none'}}
@@ -433,7 +434,7 @@ $('pn').addEventListener('click',e=>{
     if(!tOpen(g,i)){const t=TL[g][1][i];if(M.cl<t[2]||M.sh<t[3])return;M.sh-=t[3];M.sw=M.sw.slice();M.sw[i]=1}
     M.ts[g]=i;saveM();keep(talPage)}
   else if(b.dataset.w==='home')home();
-  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28a</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
+  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28b</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
   else if(b.dataset.w==='help')panel(page('玩法说明','','<p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p><button class="go" data-tu="begin">重看引导关</button>'));
   else if(b.dataset.w==='rec')recPage();
   else if(b.dataset.buy){const i=+b.dataset.buy;if(!owns(i)){if(M.sh<8)return;M.sh-=8;M.own=[...M.own,i]}M.sk2=i;saveM();loadSpr('hero',SKINS[i]);preview(i)}
@@ -682,9 +683,13 @@ function sprite(k,mode,x,y,w,left){
   ctx.save();ctx.translate(x,y);if(left)ctx.scale(-1,1);ctx.drawImage(i,-w/2,-h/2,w,h);ctx.restore();
   return true;
 }
+/* 剑气：两端收成尖锋的月牙，h 半高，t 中段厚度 */
+function blade(h,t,dx,c,al){ctx.globalAlpha=al;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(dx-t,-h);
+  ctx.bezierCurveTo(dx+t*.35,-h*.62,dx+t,-h*.3,dx+t,0);ctx.bezierCurveTo(dx+t,h*.3,dx+t*.35,h*.62,dx-t,h);
+  ctx.bezierCurveTo(dx-t*.25,h*.5,dx+t*.1,h*.22,dx+t*.1,0);ctx.bezierCurveTo(dx+t*.1,-h*.22,dx-t*.25,-h*.5,dx-t,-h);ctx.fill()}
 function draw(){
   if(!sizeOk||!bg||!bg.width||!cv.width)return;
-  const sa=(M.shk?.45:0)*shake*S,sx=shake>0?(Math.random()-.5)*sa:0,sy=shake>0?(Math.random()-.5)*sa:0;
+  const sa=(M.shk&&state==='play'?.45:0)*shake*S,sx=shake>0?(Math.random()-.5)*sa:0,sy=shake>0?(Math.random()-.5)*sa:0;
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   ctx.setTransform(1,0,0,1,sx,sy);ctx.drawImage(bg,0,0);
   ctx.setTransform(S,0,0,S,ox+sx,oy+sy);
@@ -714,13 +719,17 @@ function draw(){
   }
   for(const b of B){ctx.fillStyle='#fff';ctx.strokeStyle='#ff3d55';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,5.5,0,TAU);ctx.fill();ctx.stroke()}
   for(const z of PZ){ctx.globalAlpha=Math.min(.28,z.t*.15);ctx.fillStyle='#7ddc6a';ctx.beginPath();ctx.ellipse(z.x,z.y,45,28,0,0,TAU);ctx.fill()}
-  for(const w of W2){const r=w.r*1.5,al=Math.min(1,w.t*4);ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.a);
-    const moon=(dx,sc,c,o)=>{ctx.globalAlpha=al*o;ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(dx-r*.35*sc,-r*sc);ctx.quadraticCurveTo(dx+r*1.15*sc,0,dx-r*.35*sc,r*sc);ctx.quadraticCurveTo(dx+r*.45*sc,0,dx-r*.35*sc,-r*sc);ctx.fill()};
-    moon(-r*.7,.8,'#6fd8ff',.18);moon(-r*.35,.92,'#6fd8ff',.3);moon(0,1,'#8fe6ff',.8);moon(r*.12,.72,'#fff',.95);ctx.restore()}
+  for(const w of W2){const r=w.r,al=Math.min(1,w.t*4);ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.a);
+    blade(r*1.9,r*1.25,-r*.3,'#4fc3ff',al*.28);blade(r*1.7,r*.9,0,'#9fe8ff',al*.85);blade(r*1.45,r*.34,r*.12,'#fff',al);ctx.restore()}
   ctx.globalAlpha=1;
-  ctx.strokeStyle='#ffe9a8';for(const s of SR){const y=s.y-s.t*260;ctx.globalAlpha=Math.min(.9,s.t*3);ctx.beginPath();ctx.moveTo(s.x,y-34);ctx.lineTo(s.x,y);ctx.moveTo(s.x-7,y-24);ctx.lineTo(s.x+7,y-24);ctx.stroke()}
+  for(const s of SR){const y=s.y-s.t*260,x=s.x;ctx.globalAlpha=Math.min(.95,s.t*3);
+    ctx.fillStyle='#ffe9a855';ctx.fillRect(x-1.5,y-70,3,34);
+    ctx.fillStyle='#fff6d8';ctx.beginPath();ctx.moveTo(x,y+6);ctx.lineTo(x-4,y-4);ctx.lineTo(x-4,y-30);ctx.lineTo(x+4,y-30);ctx.lineTo(x+4,y-4);ctx.fill();
+    ctx.fillStyle='#d9a94f';ctx.fillRect(x-9,y-34,18,4);ctx.fillRect(x-2,y-44,4,10)}ctx.globalAlpha=1;
   ctx.strokeStyle='#ffcf8a';for(const s of RG){ctx.globalAlpha=s.t/.3;ctx.beginPath();ctx.arc(s.x,s.y,s.r*(1-s.t/.6),0,TAU);ctx.stroke()}ctx.globalAlpha=1;
-  for(const s of FX){ctx.globalAlpha=s.t/.2;ctx.strokeStyle='#d8f7ff';ctx.lineWidth=4+10*(s.t/.2);ctx.beginPath();ctx.arc(s.x,s.y,s.rg*(.55+.45*(1-s.t/.2)),s.a-s.ar,s.a+s.ar);ctx.stroke()}
+  for(const s of FX){const k=1-s.t/.2,R=s.rg*(.55+.45*k),al=s.t/.2;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(s.a);
+    for(const [th,c,o] of [[16,'#7fd8ff',.45],[9,'#dff7ff',1]]){ctx.globalAlpha=al*o;ctx.fillStyle=c;ctx.beginPath();ctx.arc(0,0,R,-s.ar,s.ar);const d=th*(.4+al),e=Math.cos(s.ar)*R,f=Math.sin(s.ar)*R;ctx.quadraticCurveTo((R-d)*2-e,0,e,-f);ctx.fill()}ctx.restore()}
+  ctx.globalAlpha=1;
   ctx.globalAlpha=1;
   {
     // 脚下的青色光环标出主角与真实受击范围
@@ -833,7 +842,7 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-28a | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-28b | 贴图 '+Object.keys(SPR).length+'/5',
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
     '峰值 敌 '+DG.mxe+' 弹 '+DG.mxb+' 火 '+DG.mxf+' 粒 '+DG.mxk+' | 切后台 '+DG.vis+' 次，重算尺寸 '+DG.rs+' 次'
