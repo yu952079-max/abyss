@@ -196,6 +196,9 @@ html.rot #up{width:min(62%,480px)}
 .lbrow.me{outline:2px solid var(--acc)}.lbrow .hd{color:#ffe27a;font-size:11px}
 .lbnote{font-size:10px!important;line-height:1.4!important;opacity:.75;margin:4px 0 0!important;text-align:center}
 #lbnick{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:8px;padding:9px;font-size:15px;text-align:center;user-select:text;-webkit-user-select:text}
+/* 28q 全局多指：界面层禁用浏览器手势接管，滚动由触控层自实现；输入框保留原生文本操作 */
+#ov,#pn,#pn .pg section,#pn .pg nav,#up,#dlg,#t,#c,#lob button,button{touch-action:none}
+input,textarea,select{touch-action:auto}
 </style>
 </head>
 <body>
@@ -387,6 +390,7 @@ const skin=d=>SKINS[(V+d+SKINS.length)%SKINS.length];
 const numText=()=>owns(V)?(V+1)+' / '+SKINS.length:'解锁 8 遗产';
 function preview(i){const has=owns(i);panel(page('皮肤预览','<p>深渊遗产<br><b style="font-size:24px">'+M.sh+'</b></p>','<img class="big" src="'+SKINS[i]+'" alt="">'+(has?'':'<p class="price"><s>原价 10</s> 折扣价 8 遗产</p>')+'<button class="go" data-buy="'+i+'"'+(i===M.sk2||(!has&&M.sh<8)?' disabled':'')+'>'+(i===M.sk2?'使用中':has?'使用':M.sh<8?'遗产不足':'解锁并使用')+'</button>','<button data-w="open">‹ 皮肤</button><button data-x="back">回大厅</button>'))}
 const LOG=[
+['12-28q',['全局多指触控：界面任意双指点按、面板滚动与点按互不干扰','维护页/设置/大厅/结算多指可用，战斗摇杆+蓄力+万剑+设置可同时操作']],
 ['12-28p',['苹果网页优化：加到主屏幕全屏游玩、存档防清理引导','网页版新版检测：有更新会提示刷新，不再被缓存卡旧版','存档码带排行榜身份，换设备导入成绩不丢']],
 ['12-28o',['热更新修复：国内更新源、启动即检测、设置页可看更新状态','排行榜秒开：进大厅预加载、本地缓存先显示','受击不再打断蓄力']],
 ['12-28n',['性能修复：冲刺按钮呼吸光改合成动画，不再吃帧']],
@@ -472,7 +476,7 @@ function recPage(k){const r=lastRun();
 
 /* ---------- 排行榜（腾讯云 CloudBase，国内直连；连不上静默降级） ---------- */
 const LB_API='https://naked-hamster-d7gzq2klc9c269250.service.tcloudbase.com/leaderboard';
-const LB_VER='2026-12-28p';
+const LB_VER='2026-12-28q';
 let lbDevCache=null;const lbDev=()=>{if(lbDevCache)return lbDevCache;const gen=()=>'d-'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2,14));try{let d=localStorage.getItem('abyss-device')||M.dev;if(!d)d=gen();localStorage.setItem('abyss-device',d);if(M.dev!==d){M.dev=d;saveM()}lbDevCache=d}catch(e){lbDevCache=M.dev||gen()}return lbDevCache};
 const lbEsc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const lbTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -584,7 +588,7 @@ $('pn').addEventListener('click',e=>{
     if(!tOpen(g,i)){const t=TL[g][1][i];if(M.cl<t[2]||M.sh<t[3])return;M.sh-=t[3];M.tsh+=t[3];M.sw=M.sw.slice();M.sw[i]=1}
     M.ts[g]=i;saveM();keep(talPage)}
   else if(b.dataset.w==='home')home();
-  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28p</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
+  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28q</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
   else if(b.dataset.w==='help')panel(page('玩法说明','','<p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p><button class="go" data-tu="begin">重看引导关</button>'));
   else if(b.dataset.w==='rec')recPage();
   else if(b.dataset.w==='lb')lbPage();
@@ -1064,7 +1068,7 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-28p | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-28q | 贴图 '+Object.keys(SPR).length+'/5',
     '热更新: '+(window.AbyssShell?AbyssShell.getUpdateStatus():'网页版（无壳）'),
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
@@ -1093,8 +1097,110 @@ function dgAct(b){
   keep(()=>panel(dgHtml()));
 }
 $('st').onclick=()=>ST.open?stClose():stOpen();
-addEventListener('pointerup',e=>{if(e.isPrimary||e.pointerType!=='touch')return;const b=e.target.closest&&e.target.closest('#pn button,#st');if(!b)return;
-  const r=b.getBoundingClientRect();const x=e.rx??e.clientX,y=e.ry??e.clientY;if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)b.click()});
+/* ---------- 全局多指触控层（28q） ----------
+   界面按钮原生 click 只认主手指，第二根手指点按不触发；旧补丁只覆盖面板/齿轮，
+   且面板滚动/双指缩放被浏览器接管时 pointercancel，第二指直接失效。
+   本层统一接管触摸/笔的界面点按与面板滚动：每根手指按 pointerId 独立跟踪，
+   抬起时合成 click 并吞掉随后的原生 click 去重；滚动由本层驱动（单驱动+惯性），
+   滚动中的手指不触发点击，另一根手指照常点按。鼠标不进本层，走原生 click。
+   战斗按钮（摇杆/重击/万剑/升级选卡）有自己的 pointerdown 逻辑，不在此列；
+   输入框/存档码保留原生文本操作。旋转横屏时 clientX/Y 已被映射，rx/ry 为物理坐标。 */
+(function(){
+  const tracks=new Map(),suppress=[];
+  let scrollDriver=null,inertia=null;
+  const clickable=t=>{
+    if(!t||!t.closest||t.closest('input,textarea,select,[contenteditable]'))return null;
+    const b=t.closest('button,[data-hl],#dlg .box');
+    if(!b||b.disabled||b.id==='dash'||b.id==='ult'||b.closest('#up'))return null;
+    return b;
+  };
+  const inUI=t=>!!(t&&t.closest&&t.closest('#ov,#st,#dlg,#rot,button'));
+  const scrollBox=t=>{
+    let n=t;
+    while(n&&n!==document.body){
+      if(n.nodeType===1){
+        const oy=getComputedStyle(n).overflowY;
+        if((oy==='auto'||oy==='scroll')&&n.scrollHeight>n.clientHeight+2)return n;
+      }
+      n=n.parentElement;
+    }
+    return null;
+  };
+  const zoomOf=n=>{try{return parseFloat(getComputedStyle(n).zoom)||1}catch(e){return 1}};
+  const stopInertia=()=>{if(inertia)cancelAnimationFrame(inertia);inertia=null};
+  addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'||!inUI(e.target))return;
+    if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;
+    stopInertia();
+    const el0=clickable(e.target);
+    tracks.set(e.pointerId,{el:el0,sig:el0?el0.tagName+JSON.stringify(el0.dataset)+el0.className:'',sc:scrollBox(e.target),
+      x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,sy:e.clientY,
+      lt:performance.now(),vy:0,scrolling:false,moved:false});
+  });
+  addEventListener('pointermove',e=>{
+    const tr=tracks.get(e.pointerId);if(!tr)return;
+    const dx=e.clientX-tr.x,dy=e.clientY-tr.y,now=performance.now();
+    tr.vy=(e.clientY-tr.ly)/Math.max(1,now-tr.lt);
+    tr.lx=e.clientX;tr.ly=e.clientY;tr.lt=now;
+    if(Math.hypot(dx,dy)>12)tr.moved=true;
+    if(tr.sc&&!tr.scrolling&&Math.abs(dy)>10&&Math.abs(dy)>=Math.abs(dx)*.7
+       &&(scrollDriver===null||scrollDriver===e.pointerId)){
+      tr.scrolling=true;scrollDriver=e.pointerId;tr.sy=e.clientY;
+    }
+    if(tr.scrolling&&scrollDriver===e.pointerId&&tr.sc.isConnected){
+      tr.sc.scrollTop-=(e.clientY-tr.sy)/zoomOf(tr.sc);tr.sy=e.clientY;
+    }
+  });
+  function end(e,cancel){
+    const tr=tracks.get(e.pointerId);if(!tr)return;
+    tracks.delete(e.pointerId);
+    if(scrollDriver===e.pointerId)scrollDriver=null;
+    if(cancel)return;
+    if(tr.scrolling){
+      const sc=tr.sc;
+      if(sc&&sc.isConnected){
+        let v=Math.max(-60,Math.min(60,-tr.vy*16/zoomOf(sc)));
+        if(Math.abs(v)>2){
+          const step=()=>{
+            if(!sc.isConnected){inertia=null;return}
+            sc.scrollTop+=v;v*=.92;
+            inertia=Math.abs(v)>.4?requestAnimationFrame(step):null;
+          };
+          inertia=requestAnimationFrame(step);
+        }
+      }
+      return;
+    }
+    if(tr.moved||!tr.el)return;
+    const rx=e.rx??e.clientX,ry=e.ry??e.clientY;
+    const hit=document.elementFromPoint(rx,ry);
+    if(!hit)return;
+    let el=tr.el;
+    if(!el.isConnected){
+      /* 另一根手指先触发导致面板重渲染：抬起处是同签名按钮则认回，否则取消 */
+      const cand=clickable(hit);
+      if(!cand||cand.tagName+JSON.stringify(cand.dataset)+cand.className!==tr.sig)return;
+      el=cand;
+    }
+    if(hit!==el&&!el.contains(hit))return;
+    suppress.push({el:el,t:performance.now()});
+    el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,clientX:rx,clientY:ry,view:window}));
+  }
+  addEventListener('pointerup',e=>end(e,false));
+  addEventListener('pointercancel',e=>end(e,true));
+  /* 吞掉触摸点按随后浏览器补发的原生 click，与合成 click 去重（鼠标/键盘 click 无令牌，放行） */
+  addEventListener('click',e=>{
+    if(!e.isTrusted)return;
+    const now=performance.now();
+    for(let i=suppress.length-1;i>=0;i--){
+      const s=suppress[i];
+      if(now-s.t>900){suppress.splice(i,1);continue}
+      if(e.target===s.el||s.el.contains(e.target)){
+        suppress.splice(i,1);e.preventDefault();e.stopPropagation();return;
+      }
+    }
+  },true);
+})();
 /* ---------- 设置页（右上角 ⚙ 常驻；暂停、音量、震动、全屏、诊断、存档都在这里） ---------- */
 const ST={open:0,from:''};
 const sw=v=>v==='开'||v==='关'?'<i class="sw'+(v==='开'?' on':'')+'" role="img" aria-label="'+v+'"></i>':'<span>'+v+'</span>';
@@ -1170,7 +1276,7 @@ try{start();showReady();resize()}catch(e){crash(e,'boot')}
 /* 网页版增强：SW 热更新检测、存档持久化、苹果主屏幕引导（APK 壳内不跑） */
 (function(){
 if(location.protocol==='file:'||window.AbyssShell)return;
-const CUR='2026-12-28p';
+const CUR='2026-12-28q';
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
