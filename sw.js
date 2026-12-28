@@ -1,7 +1,7 @@
 /* 深渊回廊 Service Worker（28p）
    策略：index/version.json 网络优先+ETag重验证（新版立刻拿到、没变只回304不下全文），
    离线用缓存；图标/manifest/音乐缓存优先后台刷新。只管同源 GET，排行榜接口不拦截。 */
-const V='abyss-v4-29d';
+const V='abyss-v4-29f';
 const PRE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./version.json'];
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V)
