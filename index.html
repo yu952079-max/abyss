@@ -170,6 +170,7 @@ html.rot #up{width:min(62%,480px)}
 .pt em{font-style:normal;font-size:11px;text-align:right}.pt span{font-size:12px}
 .pt i{display:block;height:5px;border-radius:3px;margin-top:3px;background:linear-gradient(90deg,var(--acc) var(--w),#ffffff22 0)}
 #pn .pt button{margin:0;padding:8px 0;font-size:13px;text-align:center}
+.pt [data-hl]{cursor:pointer}.pt .arw{font-style:normal;color:var(--hi);font-size:11px}.hld{font-size:12px;margin:-2px 0 6px 48px;color:var(--hi)}
 #dash.j2{box-shadow:0 0 10px 2px #8be4ff99;border-color:#8be4ff}
 #dash.j2 svg{filter:drop-shadow(0 0 3px #8be4ff)}
 #dash.j3{border-color:#ffd84d;animation:glow 1s ease-in-out infinite}
@@ -183,6 +184,11 @@ html.rot #up{width:min(62%,480px)}
 .upg{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;padding-top:0;border:0;font-size:12px}.upg br{display:none}#pn .upg button{margin:0;padding:6px 9px;font-size:12px}
 .info ul{margin:6px 0 0;font-size:11px;line-height:1.45}
 .yl{color:#ffe27a;font-weight:700}
+.lbrow{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;padding:7px 10px;margin:0 0 5px;border-radius:10px;background:var(--sur2);font-size:14px}
+.lbrow b{color:var(--hi);text-align:center}.lbrow em{font-style:normal;color:var(--mute);font-size:12px;text-align:right}
+.lbrow.me{outline:2px solid var(--acc)}.lbrow .hd{color:#ffe27a;font-size:11px}
+.lbnote{font-size:10px!important;line-height:1.4!important;opacity:.75;margin:4px 0 0!important;text-align:center}
+#lbnick{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:8px;padding:9px;font-size:15px;text-align:center;user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -374,6 +380,8 @@ const skin=d=>SKINS[(V+d+SKINS.length)%SKINS.length];
 const numText=()=>owns(V)?(V+1)+' / '+SKINS.length:'解锁 8 遗产';
 function preview(i){const has=owns(i);panel(page('皮肤预览','<p>深渊遗产<br><b style="font-size:24px">'+M.sh+'</b></p>','<img class="big" src="'+SKINS[i]+'" alt="">'+(has?'':'<p class="price"><s>原价 10</s> 折扣价 8 遗产</p>')+'<button class="go" data-buy="'+i+'"'+(i===M.sk2||(!has&&M.sh<8)?' disabled':'')+'>'+(i===M.sk2?'使用中':has?'使用':M.sh<8?'遗产不足':'解锁并使用')+'</button>','<button data-w="open">‹ 皮肤</button><button data-x="back">回大厅</button>'))}
 const LOG=[
+['12-28m',['新增排行榜：最高层数排名，同层比用时，结算自动提交']],
+['12-28l',['回血说明改为点按展开']],
 ['12-28k',['清理经验球死代码，流血持续时间修正','蓄力不足 0.1 秒松开不释放、不进冷却','过层回血改为每级 5%（上限 5 级，超限退还），溢出 50% 转护盾','剑意拆为剑气/万剑两线，加成 40%','导入旧存档自动迁移退还','更新日志格式统一，网页版可装桌面']],
 ['12-28j',['删除荆棘（已退还），重做回血','加点降价约 28%，差价退还','破军、陨星改为按蓄力线性提升','剑气线与万剑线增益分开','天赋页压缩']],
 ['12-28i',['天赋详情页微微压缩，升级按钮不用往下划']],
@@ -406,7 +414,7 @@ const LOG=[
 ['12-05a～c',['右上角设置页：暂停、音量、全屏、诊断、存档集中管理','修复守层者经验，升级可排队','守层者强化：瞄准三连发、点名冲锋、濒死狂怒','性能诊断与录制（diag-1～3），实测 120fps']],
 ['12-04a～j',['重写原版：清晰渲染、性能优化、4 类敌人、摇杆与冲刺','暂停、深渊遗产永久升级、合成 BGM、暴击与连杀','全屏按钮、画质上限','统一存档与存档码','冲刺改为蓄力重击，新增灼烧火焰','守层者二阶段','防黑屏恢复面板','打包为 PWA，部署到 GitHub Pages']]];
 function lobby(){const im=(d,c)=>'<img class="'+c+'" src="'+skin(d)+'" alt="" draggable="false">';
-  return '<div id="lob"><div id="who"><button data-w="log">更新日志 ›</button><span>制作人:烟烟</span></div><span id="shd">最深 第 '+Math.max(1,M.hm&&best>=8?M.hbest:best)+' 层'+(M.hm&&best>=8?'（困难）':'')+'</span><div class="side"><button data-w="help">玩法说明</button><button data-w="rec">上局战报</button></div>'+
+  return '<div id="lob"><div id="who"><button data-w="log">更新日志 ›</button><span>制作人:烟烟</span></div><span id="shd">最深 第 '+Math.max(1,M.hm&&best>=8?M.hbest:best)+' 层'+(M.hm&&best>=8?'（困难）':'')+'</span><div class="side"><button data-w="help">玩法说明</button><button data-w="rec">上局战报</button><button data-w="lb">排行榜</button></div>'+
   '<div id="car">'+im(-1,'sd')+im(0,'cu')+im(1,'sd')+'<button class="pv" data-w="p" aria-label="上一个">‹</button><button class="num" data-w="num">'+numText()+'</button><button class="nx" data-w="n" aria-label="下一个">›</button></div>'+
   '<div class="side r"><button data-w="tree">技能树</button><button data-w="open">全部皮肤</button><button data-w="hm">'+(best<8?'困难：第 8 层解锁':'难度：'+(M.hm?'困难':'普通'))+'</button><button class="go">进入回廊</button></div></div>'}
 function flip(d){V=(V+d+SKINS.length)%SKINS.length;if(owns(V)){M.sk2=V;saveM();loadSpr('hero',SKINS[V])}
@@ -437,7 +445,7 @@ function talPage(){const g=TG,list0=[0,1,2].filter(k=>g!==0||k!==1),i=TS===null|
   info+=HELP[g+':'+i]?'<ul>'+HELP[g+':'+i].map(x=>'<li>'+x+'</li>').join('')+'</ul>':'';
   const back=(M.tsp|0)+(M.tsh|0)>0;
   panel(page('天赋',tabs(1)+'<p class="res">天赋点 <b>'+M.tp+'</b><br>遗产 <b>'+M.sh+'</b></p>','<p class="carry">当前携带：'+carry+(g===0?'<br>剑气线与万剑线二选一，增益不通用':'')+'</p><div class="seg">'+['剑术','重击','持续'].map((n,a)=>'<button data-tg="'+a+'"'+(a===g?' class="on"':'')+'>'+n+'</button>').join('')+'</div><div class="split"><div class="list">'+list+'</div><div class="info">'+info+'</div></div><button class="row" data-treset="1"'+(back?'':' disabled')+'><b>'+(tw?'再点一次确认退还':'天赋退还')+'</b><em>'+(M.tsp|0)+' 天赋点 · '+(M.tsh|0)+' 遗产</em></button>',bk))}
-const home=()=>{V=M.sk2;cur=lobby();panel(cur)};
+const home=()=>{V=M.sk2;cur=lobby();panel(cur);lbRetry()};
 const tabs=on=>'<button data-w="tree"'+(on?'':' class="on"')+'>加点</button><button data-w="tal"'+(on?' class="on"':'')+'>天赋</button>';
 const bk='<button class="bk" data-x="back">‹ 返回</button>';
 const page=(title,side,body,back)=>'<div class="pg"><nav>'+(back||'<button data-x="back">‹ 返回</button>')+side+'</nav><section><h2>'+title+'</h2>'+body+'</section></div>';
@@ -451,13 +459,46 @@ function recPage(k){const r=lastRun();
     ['本局强化','<p>'+(r.up.join('<br>')||'没有选强化')+'</p>']];
   if(k===undefined)panel(page('上局战报','','<div class="stats"><div><b>'+r.floor+'</b>层</div><div><b>'+r.kills+'</b>击败</div><div><b>'+Math.round(r.t)+'</b>秒</div></div><p>'+(r.end||'进行中')+'</p>'+D.map((d,i)=>'<button class="row" data-rp="'+i+'"><b>'+d[0]+'</b><em>›</em></button>').join('')));
   else panel(page(D[k][0],'',D[k][1],'<button data-w="rec">‹ 战报</button><button data-x="back">回大厅</button>'))}
+
+/* ---------- 排行榜（腾讯云 CloudBase，国内直连；连不上静默降级） ---------- */
+const LB_API='https://naked-hamster-d7gzq2klc9c269250.service.tcloudbase.com/leaderboard';
+const LB_VER='2026-12-28m';
+const lbDev=()=>{try{let d=localStorage.getItem('abyss-device');if(!d){d='d-'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2,14));localStorage.setItem('abyss-device',d)}return d}catch(e){return 'd-anonymous-device'}};
+const lbEsc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
+const lbTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+async function lbFetch(url,opt){const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
+  try{const r=await fetch(url,{...opt,signal:c.signal});const d=await r.json().catch(()=>null);
+    if(!r.ok||!d||!d.ok)throw new Error((d&&d.error)||r.status);return d}
+  finally{clearTimeout(tm)}}
+let lbPending=null;
+try{lbPending=JSON.parse(localStorage.getItem('abyss-lb-pending'))}catch(e){}
+function lbSavePending(){try{lbPending?localStorage.setItem('abyss-lb-pending',JSON.stringify(lbPending)):localStorage.removeItem('abyss-lb-pending')}catch(e){}}
+async function lbSubmit(score){
+  if(!M.id){lbPending=score;lbSavePending();return null}
+  const body={device:lbDev(),nick:M.id,...score,version:LB_VER};
+  try{const d=await lbFetch(LB_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(lbPending&&lbPending.floor<=score.floor){lbPending=null;lbSavePending()}return d}
+  catch(e){lbPending=score;lbSavePending();return null}}
+function lbRetry(){if(lbPending&&M.id)lbSubmit(lbPending)}
+function lbPage(){
+  panel(page('排行榜','<p>最高层数排名<br>同层比用时</p>'+(M.id?'<p>你：'+lbEsc(M.id)+'</p>':''),
+    '<div id="lbbody"><p>加载中…</p></div>'));
+  lbFetch(LB_API+'?device='+encodeURIComponent(lbDev())).then(d=>{
+    const el=$('lbbody');if(!el)return;
+    const row=r=>'<div class="lbrow'+(d.me&&r.rank===d.me.rank?' me':'')+'"><b>'+r.rank+'</b><span>'+lbEsc(r.nick)+(r.hard?' <span class="hd">困难</span>':'')+'</span><em>第 '+r.floor+' 层 · '+lbTime(r.time)+' · '+r.kills+' 杀</em></div>';
+    el.innerHTML=(d.rows.length?d.rows.map(row).join(''):'<p>还没有成绩，打完一局就来上榜。</p>')+
+      (d.me&&d.me.rank>100?'<p>你的名次：第 '+d.me.rank+' 名（第 '+d.me.floor+' 层 · '+lbTime(d.me.time)+'）</p>':'')+
+      (M.id?'':'<p>结算时填个名字就能上榜。</p>');
+  }).catch(()=>{const el=$('lbbody');if(el)el.innerHTML='<p>暂时连不上排行榜，稍后再试。</p><button class="go" data-lb="retry">重试</button>'});
+}
 function panel(h){$('ov').classList.toggle('lob',h.startsWith('<div id="lob">'));$('ov').classList.toggle('end',h.includes('<div class="ch"><button data-w="home">'));$('ov').classList.toggle('page',h.startsWith('<div class="pg"'));$('pn').innerHTML=h;$('ov').style.display='flex'}
 const isOpen=u=>!u[5]||M[u[5]]>0||M[u[0]]>0;
 function node(k,c){const i=MU.findIndex(u=>u[0]===k),u=MU[i];return '<button data-k="'+i+'" class="'+c+(M[k]?' lit':isOpen(u)?' open':'')+(i===sel?' sel':'')+'">'+u[1]+'<br>'+M[k]+'/'+u[4]+'</button>'}
+let hlOpen=0;
 function shop(){
   const val=(k,l)=>({dm:'攻击 '+(18+2*l),hp:'生命 '+(100+12*l),sp:'移速 +'+3*l+'%',hl:'6 杀回 '+2*l+'，过层 '+5*l+'%'})[k];
-  return MU.map((u,i)=>{const l=M[u[0]]|0,f=l>=u[4],c=cost(u,l);return '<div class="pt"><b>'+u[1]+'</b><div><span>'+val(u[0],l)+(f?'（已满）':' → '+val(u[0],l+1))+'</span><i style="--w:'+l/u[4]*100+'%"></i></div><em>'+l+'/'+u[4]+'</em><button data-m="'+i+'"'+(f||M.sh<c?' disabled':'')+'>'+(f?'满':'+ '+c)+'</button></div>'}).join('')+
-  '<p style="font-size:12px">回血：过层回血溢出部分的 50% 转为护盾（上限 25% 最大生命，先扣护盾，跨层保留）；每 6 杀回血不转护盾。</p><button class="row" data-reset="'+(wipe?1:0)+'"'+(spent()?'':' disabled')+'><b>'+(wipe?'再点一次确认洗点':'洗点返还')+'</b><em>返还 '+spent()+' 遗产</em></button>'}
+  return MU.map((u,i)=>{const l=M[u[0]]|0,f=l>=u[4],c=cost(u,l),h=u[0]==='hl';return '<div class="pt"><b'+(h?' data-hl="1"':'')+'>'+u[1]+(h?' <span class="arw">'+(hlOpen?'▾':'▸')+'</span>':'')+'</b><div'+(h?' data-hl="1"':'')+'><span>'+val(u[0],l)+(f?'（已满）':' → '+val(u[0],l+1))+'</span><i style="--w:'+l/u[4]*100+'%"></i></div><em'+(h?' data-hl="1"':'')+'>'+l+'/'+u[4]+'</em><button data-m="'+i+'"'+(f||M.sh<c?' disabled':'')+'>'+(f?'满':'+ '+c)+'</button></div>'+(h?'<p class="hld"'+(hlOpen?'':' hidden')+'>过层回血溢出的50%转为护盾</p>':'')}).join('')+
+  '<button class="row" data-reset="'+(wipe?1:0)+'"'+(spent()?'':' disabled')+'><b>'+(wipe?'再点一次确认洗点':'洗点返还')+'</b><em>返还 '+spent()+' 遗产</em></button>'}
 let wipe=0;
 const spent=()=>MU.reduce((s,u)=>{for(let l=0;l<(M[u[0]]|0);l++)s+=cost(u,l);return s},0);
 
@@ -475,7 +516,12 @@ function resume(){if(state!=='pause')return;ST.open=0;state='play';$('ov').style
 function showReady(){state='ready';home();if(FRESH&&!M.tut)askName(true)}
 function die(){if(RUN){RUN.floor=floor;RUN.kills=kills;RUN.end=P.hp<=0?'死于'+RUN.last+(boss?'（Boss 战中）':''):'主动结束';try{localStorage.setItem('abyss-run',JSON.stringify(RUN))}catch(e){}}ST.open=0;state='dead';sfx('die');if(P.test){}else if(P.hm)M.hbest=Math.max(M.hbest,floor);else best=Math.max(best,floor);
   const g=P.test?0:(floor*4+Math.floor(kills/5))*(P.hm?2:1);M.sh+=g;saveM();
-  scr('<h2>'+(P.hp<=0?'你倒在回廊中':'结算本局')+'</h2><p>'+(RUN?RUN.end:'')+'</p><p>抵达第 '+floor+' 层，击败 '+kills+' 个敌人。最深记录：第 '+(P.hm?M.hbest:best)+' 层。</p><p>获得深渊遗产 +'+g+'。</p><button class="go">再来一次</button>')}
+  const score={floor,time:Math.max(5,Math.round(RUN?RUN.t:0)),kills,hard:P.hm?1:0};
+  scr('<h2>'+(P.hp<=0?'你倒在回廊中':'结算本局')+'</h2><p>'+(RUN?RUN.end:'')+'</p><p>抵达第 '+floor+' 层，击败 '+kills+' 个敌人。最深记录：第 '+(P.hm?M.hbest:best)+' 层。</p><p>获得深渊遗产 +'+g+'。</p>'+
+    (P.test?'':M.id?'<p id="lbmsg">成绩提交中…</p>':'<p>填个名字，成绩上排行榜</p><input id="lbnick" maxlength="8" placeholder="你的名字" autocomplete="off"><p class="lbnote">昵称与成绩将存储于中国大陆服务器，用于排行榜展示。</p><button data-lb="join">提交成绩</button><p id="lbmsg"></p>')+
+    '<button class="go">再来一次</button>');
+  if(!P.test&&M.id)lbSubmit(score).then(d=>{const el=$('lbmsg');if(el)el.textContent=d?'排行榜第 '+d.rank+' 名':'排行榜暂时连不上，成绩已存本地，联网后自动补交'});
+  else if(!P.test){lbPending=score;lbSavePending()}}
 let picks=null,upShown=0;
 function upSync(){{const n=state==='play'&&P?Math.min(3,(P.js||0)/100|0):0,d=$('dash');d.classList.toggle('j2',n===2);d.classList.toggle('j3',n===3)}$('up').classList.toggle('mid',state==='up');const u=state==='play'&&P&&P.t0===2,ub=$('ult');ub.style.display=u?'block':'none';
   if(u){const mx=Math.max(15,30-(P.um||0)),v=Math.min(mx,P.en);ub.classList.toggle('ready',v>=mx);ub.style.setProperty('--p',v/mx*360+'deg');$('ultn').textContent=v+'/'+mx}
@@ -489,6 +535,7 @@ function choose(i){if((state!=='play'&&state!=='up')||!picks||performance.now()<
 $('up').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();choose(+b.dataset.u)}});
 addEventListener('keydown',e=>{if(picks&&'123'.includes(e.key))choose(picks[e.key-1])});
 $('pn').addEventListener('click',e=>{
+  if(e.target.closest('[data-hl]')&&!e.target.closest('button')){hlOpen^=1;const d=$('pn').querySelector('.hld'),a=$('pn').querySelector('.arw');if(d)d.hidden=!hlOpen;if(a)a.textContent=hlOpen?'▾':'▸';return}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.m!==undefined){const u=MU[+b.dataset.m],l=M[u[0]],c=cost(u,l);if(l<u[4]&&M.sh>=c){M.sh-=c;M[u[0]]++;saveM();keep(tree)}}
   else if(b.dataset.reset!==undefined){if(!wipe){wipe=1;keep(tree)}else{M.sh+=spent();for(const u of MU)M[u[0]]=0;wipe=0;saveM();keep(tree)}}
@@ -509,7 +556,7 @@ $('pn').addEventListener('click',e=>{
     else if(t==='rename')askName(false);
     else{const v=cleanId($('pid').value);if(!v){$('perr').textContent='名字不能为空';return}M.id=v;saveM();$('st').style.display='';if(t==='ok')tutBegin();else{state='ready';ST.open=0;home()}}}
   else if(b.dataset.w==='hm'){if(best>=8){M.hm^=1;saveM();home()}}
-  else if(b.dataset.w==='tree'){wipe=0;tree()}
+  else if(b.dataset.w==='tree'){wipe=0;hlOpen=0;tree()}
   else if(b.dataset.w==='tal'){TS=null;talPage()}
   else if(b.dataset.ul){const lv=M.ul|0,tc=1+(lv>>1),sc=15+lv*10;if(lv<10){if(b.dataset.ul==='tp'&&M.tp>=tc){M.tp-=tc;M.ul=lv+1;M.tsp+=tc;saveM();keep(talPage)}else if(b.dataset.ul==='sh'&&M.sh>=sc){M.sh-=sc;M.ul=lv+1;M.tsh+=sc;saveM();keep(talPage)}}}
   else if(b.dataset.sq){const lv=M.sq|0,tc=1+(lv>>1),sc=15+lv*10;if(lv<10){if(b.dataset.sq==='tp'&&M.tp>=tc){M.tp-=tc;M.sq=lv+1;M.tsp+=tc;saveM();keep(talPage)}else if(b.dataset.sq==='sh'&&M.sh>=sc){M.sh-=sc;M.sq=lv+1;M.tsh+=sc;saveM();keep(talPage)}}}
@@ -517,9 +564,17 @@ $('pn').addEventListener('click',e=>{
     if(!tOpen(g,i)){const t=TL[g][1][i];if(M.cl<t[2]||M.sh<t[3])return;M.sh-=t[3];M.tsh+=t[3];M.sw=M.sw.slice();M.sw[i]=1}
     M.ts[g]=i;saveM();keep(talPage)}
   else if(b.dataset.w==='home')home();
-  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28k</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
+  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28m</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
   else if(b.dataset.w==='help')panel(page('玩法说明','','<p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p><button class="go" data-tu="begin">重看引导关</button>'));
   else if(b.dataset.w==='rec')recPage();
+  else if(b.dataset.w==='lb')lbPage();
+  else if(b.dataset.lb==='retry')lbPage();
+  else if(b.dataset.lb==='join'){const v=cleanId(($('lbnick')||{}).value);const el=$('lbmsg');
+    if(!v){if(el)el.textContent='名字不能为空';return}
+    M.id=v;saveM();b.disabled=true;if(el)el.textContent='提交中…';
+    lbSubmit(lbPending||{floor:Math.max(1,best),time:60,kills:0,hard:0}).then(d=>{
+      if(el)el.textContent=d?'排行榜第 '+d.rank+' 名':'暂时连不上，联网后自动补交';
+      if(d)b.remove()})}
   else if(b.dataset.buy){const i=+b.dataset.buy;if(!owns(i)){if(M.sh<8)return;M.sh-=8;M.own=[...M.own,i]}M.sk2=i;saveM();loadSpr('hero',SKINS[i]);preview(i)}
   else if(b.dataset.w==='num'){owns(V)?skinPage():preview(V)}
   else if(b.dataset.w!==undefined){b.dataset.w==='open'?skinPage():preview(+b.dataset.w)}
@@ -989,7 +1044,7 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-28k | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-28m | 贴图 '+Object.keys(SPR).length+'/5',
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
     '峰值 敌 '+DG.mxe+' 弹 '+DG.mxb+' 火 '+DG.mxf+' 粒 '+DG.mxk+' | 切后台 '+DG.vis+' 次，重算尺寸 '+DG.rs+' 次'
