@@ -383,6 +383,7 @@ const skin=d=>SKINS[(V+d+SKINS.length)%SKINS.length];
 const numText=()=>owns(V)?(V+1)+' / '+SKINS.length:'解锁 8 遗产';
 function preview(i){const has=owns(i);panel(page('皮肤预览','<p>深渊遗产<br><b style="font-size:24px">'+M.sh+'</b></p>','<img class="big" src="'+SKINS[i]+'" alt="">'+(has?'':'<p class="price"><s>原价 10</s> 折扣价 8 遗产</p>')+'<button class="go" data-buy="'+i+'"'+(i===M.sk2||(!has&&M.sh<8)?' disabled':'')+'>'+(i===M.sk2?'使用中':has?'使用':M.sh<8?'遗产不足':'解锁并使用')+'</button>','<button data-w="open">‹ 皮肤</button><button data-x="back">回大厅</button>'))}
 const LOG=[
+['12-28o',['热更新修复：国内更新源、启动即检测、设置页可看更新状态','排行榜秒开：进大厅预加载、本地缓存先显示','受击不再打断蓄力']],
 ['12-28n',['性能修复：冲刺按钮呼吸光改合成动画，不再吃帧']],
 ['12-28m',['新增排行榜：最高层数排名，同层比用时，结算自动提交']],
 ['12-28l',['回血说明改为点按展开']],
@@ -449,7 +450,7 @@ function talPage(){const g=TG,list0=[0,1,2].filter(k=>g!==0||k!==1),i=TS===null|
   info+=HELP[g+':'+i]?'<ul>'+HELP[g+':'+i].map(x=>'<li>'+x+'</li>').join('')+'</ul>':'';
   const back=(M.tsp|0)+(M.tsh|0)>0;
   panel(page('天赋',tabs(1)+'<p class="res">天赋点 <b>'+M.tp+'</b><br>遗产 <b>'+M.sh+'</b></p>','<p class="carry">当前携带：'+carry+(g===0?'<br>剑气线与万剑线二选一，增益不通用':'')+'</p><div class="seg">'+['剑术','重击','持续'].map((n,a)=>'<button data-tg="'+a+'"'+(a===g?' class="on"':'')+'>'+n+'</button>').join('')+'</div><div class="split"><div class="list">'+list+'</div><div class="info">'+info+'</div></div><button class="row" data-treset="1"'+(back?'':' disabled')+'><b>'+(tw?'再点一次确认退还':'天赋退还')+'</b><em>'+(M.tsp|0)+' 天赋点 · '+(M.tsh|0)+' 遗产</em></button>',bk))}
-const home=()=>{V=M.sk2;cur=lobby();panel(cur);lbRetry()};
+const home=()=>{V=M.sk2;cur=lobby();panel(cur);lbRetry();lbPreload()};
 const tabs=on=>'<button data-w="tree"'+(on?'':' class="on"')+'>加点</button><button data-w="tal"'+(on?' class="on"':'')+'>天赋</button>';
 const bk='<button class="bk" data-x="back">‹ 返回</button>';
 const page=(title,side,body,back)=>'<div class="pg"><nav>'+(back||'<button data-x="back">‹ 返回</button>')+side+'</nav><section><h2>'+title+'</h2>'+body+'</section></div>';
@@ -466,7 +467,7 @@ function recPage(k){const r=lastRun();
 
 /* ---------- 排行榜（腾讯云 CloudBase，国内直连；连不上静默降级） ---------- */
 const LB_API='https://naked-hamster-d7gzq2klc9c269250.service.tcloudbase.com/leaderboard';
-const LB_VER='2026-12-28n';
+const LB_VER='2026-12-28o';
 const lbDev=()=>{try{let d=localStorage.getItem('abyss-device');if(!d){d='d-'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2,14));localStorage.setItem('abyss-device',d)}return d}catch(e){return 'd-anonymous-device'}};
 const lbEsc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const lbTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -481,19 +482,29 @@ async function lbSubmit(score){
   if(!M.id){lbPending=score;lbSavePending();return null}
   const body={device:lbDev(),nick:M.id,...score,version:LB_VER};
   try{const d=await lbFetch(LB_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(lbPending&&lbPending.floor<=score.floor){lbPending=null;lbSavePending()}return d}
+    if(lbPending&&lbPending.floor<=score.floor){lbPending=null;lbSavePending()}lbCacheAt=0;return d}
   catch(e){lbPending=score;lbSavePending();return null}}
 function lbRetry(){if(lbPending&&M.id)lbSubmit(lbPending)}
+let lbCache=null,lbCacheAt=0,lbLoading=null;
+try{const c=JSON.parse(localStorage.getItem('abyss-lb-cache'));if(c&&c.d){lbCache=c.d;lbCacheAt=c.t||0}}catch(e){}
+function lbSaveCache(d){lbCache=d;lbCacheAt=Date.now();try{localStorage.setItem('abyss-lb-cache',JSON.stringify({t:lbCacheAt,d}))}catch(e){}}
+function lbLoad(){if(lbLoading)return lbLoading;
+  lbLoading=lbFetch(LB_API+'?device='+encodeURIComponent(lbDev())).then(d=>{lbSaveCache(d);return d});
+  lbLoading.catch(()=>{}).then(()=>{lbLoading=null});return lbLoading}
+function lbPreload(){if(Date.now()-lbCacheAt>60000)lbLoad().catch(()=>{})}
+function lbRender(d){
+  const el=$('lbbody');if(!el)return;
+  const row=r=>'<div class="lbrow'+(d.me&&r.rank===d.me.rank?' me':'')+'"><b>'+r.rank+'</b><span>'+lbEsc(r.nick)+(r.hard?' <span class="hd">困难</span>':'')+'</span><em>第 '+r.floor+' 层 · '+lbTime(r.time)+' · '+r.kills+' 杀</em></div>';
+  el.innerHTML=(d.rows.length?d.rows.map(row).join(''):'<p>还没有成绩，打完一局就来上榜。</p>')+
+    (d.me&&d.me.rank>100?'<p>你的名次：第 '+d.me.rank+' 名（第 '+d.me.floor+' 层 · '+lbTime(d.me.time)+'）</p>':'')+
+    (M.id?'':'<p>结算时填个名字就能上榜。</p>');
+}
 function lbPage(){
   panel(page('排行榜','<p>最高层数排名<br>同层比用时</p>'+(M.id?'<p>你：'+lbEsc(M.id)+'</p>':''),
-    '<div id="lbbody"><p>加载中…</p></div>'));
-  lbFetch(LB_API+'?device='+encodeURIComponent(lbDev())).then(d=>{
-    const el=$('lbbody');if(!el)return;
-    const row=r=>'<div class="lbrow'+(d.me&&r.rank===d.me.rank?' me':'')+'"><b>'+r.rank+'</b><span>'+lbEsc(r.nick)+(r.hard?' <span class="hd">困难</span>':'')+'</span><em>第 '+r.floor+' 层 · '+lbTime(r.time)+' · '+r.kills+' 杀</em></div>';
-    el.innerHTML=(d.rows.length?d.rows.map(row).join(''):'<p>还没有成绩，打完一局就来上榜。</p>')+
-      (d.me&&d.me.rank>100?'<p>你的名次：第 '+d.me.rank+' 名（第 '+d.me.floor+' 层 · '+lbTime(d.me.time)+'）</p>':'')+
-      (M.id?'':'<p>结算时填个名字就能上榜。</p>');
-  }).catch(()=>{const el=$('lbbody');if(el)el.innerHTML='<p>暂时连不上排行榜，稍后再试。</p><button class="go" data-lb="retry">重试</button>'});
+    '<div id="lbbody">'+(lbCache?'':'<p>加载中…</p>')+'</div>'));
+  if(lbCache)lbRender(lbCache); // 缓存先显示秒开，后台刷新替换
+  lbLoad().then(d=>lbRender(d)).catch(()=>{
+    const el=$('lbbody');if(el&&!lbCache)el.innerHTML='<p>暂时连不上排行榜，稍后再试。</p><button class="go" data-lb="retry">重试</button>'});
 }
 function panel(h){$('ov').classList.toggle('lob',h.startsWith('<div id="lob">'));$('ov').classList.toggle('end',h.includes('<div class="ch"><button data-w="home">'));$('ov').classList.toggle('page',h.startsWith('<div class="pg"'));$('pn').innerHTML=h;$('ov').style.display='flex'}
 const isOpen=u=>!u[5]||M[u[5]]>0||M[u[0]]>0;
@@ -568,7 +579,7 @@ $('pn').addEventListener('click',e=>{
     if(!tOpen(g,i)){const t=TL[g][1][i];if(M.cl<t[2]||M.sh<t[3])return;M.sh-=t[3];M.tsh+=t[3];M.sw=M.sw.slice();M.sw[i]=1}
     M.ts[g]=i;saveM();keep(talPage)}
   else if(b.dataset.w==='home')home();
-  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28n</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
+  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28o</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
   else if(b.dataset.w==='help')panel(page('玩法说明','','<p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p><button class="go" data-tu="begin">重看引导关</button>'));
   else if(b.dataset.w==='rec')recPage();
   else if(b.dataset.w==='lb')lbPage();
@@ -603,7 +614,7 @@ function spawn0(k,x,y){
 function shoot(x,y,ux,uy,sp,dm){if(P.hm){sp*=1.114;dm*=1.156}if(B.length>240)return;B.push({src:NM[SRC]+'弹幕',x,y,vx:ux*sp,vy:uy*sp,dm,dead:false})}
 function burst(x,y,c,n){if(!M.fx)n=Math.ceil(n/3);for(let i=0;i<n&&K.length<110;i++){const a=Math.random()*TAU,s=40+Math.random()*140;K.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,t:.3+Math.random()*.3,c})}}
 function float(x,y,s,c,cr){if(F.length<30)F.push({x,y,s,c,t:.6,cr:!!cr})}
-function hurt(n,src){if(P){P.js=Math.floor((P.js||0)/100)*100;if(P.ch>=0){P.ch=-1;P.cht=0}if(P.shield>0){const ab=Math.min(P.shield,n);P.shield-=ab;n-=ab;if(n<=0){if(RUN){RUN.hits.push(src+' 护盾抵挡（剩 '+Math.ceil(P.shield)+'）');if(RUN.hits.length>4)RUN.hits.shift();RUN.last=src}P.inv=.7;P.hr=.22;flash=.12;shake=6;sfx('hurt');burst(P.x,P.y,'#ffffff',8);float(P.x,P.y-24,'护盾 -'+Math.ceil(ab),'#ffffff');return}}}if(RUN){RUN.dmg[src]=(RUN.dmg[src]||0)+n;RUN.hits.push(src+' -'+Math.ceil(n)+'（剩 '+Math.max(0,Math.ceil(P.hp-n))+'）');if(RUN.hits.length>4)RUN.hits.shift();RUN.last=src}P.hp-=n;if(TUT&&P.hp<1)P.hp=1;P.inv=.7;P.hr=.22;flash=.2;shake=9;sfx('hurt');burst(P.x,P.y,'#ff718d',10);float(P.x,P.y-24,'-'+Math.ceil(n),'#ff8098');if(P.hp<=0){if(P.rv>0){P.rv--;P.hp=P.mx*Math.min(1,.5*(P.k2||1));P.inv=2;shake=18;B.length=0;for(const e of E){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;e.kx+=dx/d*900;e.ky+=dy/d*900}burst(P.x,P.y,'#8bd9e8',30);sfx('lv');say('不灭之力：复活',1.6)}else die()}}
+function hurt(n,src){if(P){P.js=Math.floor((P.js||0)/100)*100;/*受击不打断蓄力(28o)*/if(P.shield>0){const ab=Math.min(P.shield,n);P.shield-=ab;n-=ab;if(n<=0){if(RUN){RUN.hits.push(src+' 护盾抵挡（剩 '+Math.ceil(P.shield)+'）');if(RUN.hits.length>4)RUN.hits.shift();RUN.last=src}P.inv=.7;P.hr=.22;flash=.12;shake=6;sfx('hurt');burst(P.x,P.y,'#ffffff',8);float(P.x,P.y-24,'护盾 -'+Math.ceil(ab),'#ffffff');return}}}if(RUN){RUN.dmg[src]=(RUN.dmg[src]||0)+n;RUN.hits.push(src+' -'+Math.ceil(n)+'（剩 '+Math.max(0,Math.ceil(P.hp-n))+'）');if(RUN.hits.length>4)RUN.hits.shift();RUN.last=src}P.hp-=n;if(TUT&&P.hp<1)P.hp=1;P.inv=.7;P.hr=.22;flash=.2;shake=9;sfx('hurt');burst(P.x,P.y,'#ff718d',10);float(P.x,P.y-24,'-'+Math.ceil(n),'#ff8098');if(P.hp<=0){if(P.rv>0){P.rv--;P.hp=P.mx*Math.min(1,.5*(P.k2||1));P.inv=2;shake=18;B.length=0;for(const e of E){const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1;e.kx+=dx/d*900;e.ky+=dy/d*900}burst(P.x,P.y,'#8bd9e8',30);sfx('lv');say('不灭之力：复活',1.6)}else die()}}
 function addJs(v){if(P)P.js=Math.min(300,(P.js||0)+v*(1+(P.t0===0?.05*(M.sq|0):0)))}
 function kill(e){
   if(e.mini)fk--;
@@ -1048,7 +1059,8 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-28n | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-28o | 贴图 '+Object.keys(SPR).length+'/5',
+    '热更新: '+(window.AbyssShell?AbyssShell.getUpdateStatus():'网页版（无壳）'),
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
     '峰值 敌 '+DG.mxe+' 弹 '+DG.mxb+' 火 '+DG.mxf+' 粒 '+DG.mxk+' | 切后台 '+DG.vis+' 次，重算尺寸 '+DG.rs+' 次'
@@ -1088,7 +1100,7 @@ function stHtml(){
   const body=['<div class="row"><b>背景音乐</b><span style="display:flex;gap:6px">'+BGMS.map((b,i)=>'<button data-tr="'+i+'" style="padding:4px 10px;border-radius:999px;font-size:12px;'+(i===M.tr?'background:var(--acc);color:#1c1228;font-weight:700':'')+'">'+b[0]+'</button>').join('')+'</span></div>'+vol('vb','音乐音量')+vol('vs','音效音量'),
     row('data-s="fs"','全屏','›')+row('data-s="shk"','屏幕晃动',sw(M.shk?'开':'关'))+row('data-s="hq"','画质',M.hq?'高':'低')+row('data-s="fx"','光效',M.fx?'高':'低'),
     '<div class="ch">'+TH.map((t,i)=>'<button data-th="'+i+'" style="border:2px solid '+(i===(M.th|0)?t[4]:'transparent')+';background:'+t[2]+'"><b><i style="color:'+t[3]+';font-style:normal">● </i>'+t[5]+'</b></button>').join('')+'</div>',
-    row('data-s="dg"','性能诊断','›')+row('data-x="exp"','导出存档','›')+row('data-x="imp"','导入存档','›')+(inGame?'':row('data-tu="f8"','测试：从第 8 层开始','不计奖励 ›')+row('data-tu="rename"','修改名字',(M.id||'未设置')+' ›'))];
+    row('data-s="upd"','检查更新',(window.AbyssShell?'›':'网页版'))+row('data-s="dg"','性能诊断','›')+row('data-x="exp"','导出存档','›')+row('data-x="imp"','导入存档','›')+(inGame?'':row('data-tu="f8"','测试：从第 8 层开始','不计奖励 ›')+row('data-tu="rename"','修改名字',(M.id||'未设置')+' ›'))];
   const names=['声音','画面','主题色','维护'];
   return page(names[tab],names.map((n,i)=>'<button data-tab="'+i+'"'+(i===tab?' class="on"':'')+'>'+n+'</button>').join(''),body[tab],
     '<button class="go" data-s="back">'+(inGame?'继续游戏':'返回')+'</button>'+(inGame?'<button class="go" data-q="1">结算本局</button>':''));
@@ -1104,6 +1116,7 @@ function stAct(b){
   else if(k==='hq'){M.hq^=1;saveM();applyGfx();resize()}
   else if(k==='fx'){M.fx^=1;saveM();applyGfx()}
   else if(k==='fs'){goFull();return}
+  else if(k==='upd'){if(window.AbyssShell)AbyssShell.checkUpdateNow();return}
   else if(k==='dg'){dgOpen();return}
   stRender();
 }
