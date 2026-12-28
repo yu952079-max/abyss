@@ -7,6 +7,10 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="深渊回廊">
 <title>深渊回廊</title>
 <style>
 :root{color-scheme:dark;--ink:#eeeaf7;--mute:#aaa2bb;--ac:#8bd9e8}
@@ -383,6 +387,7 @@ const skin=d=>SKINS[(V+d+SKINS.length)%SKINS.length];
 const numText=()=>owns(V)?(V+1)+' / '+SKINS.length:'解锁 8 遗产';
 function preview(i){const has=owns(i);panel(page('皮肤预览','<p>深渊遗产<br><b style="font-size:24px">'+M.sh+'</b></p>','<img class="big" src="'+SKINS[i]+'" alt="">'+(has?'':'<p class="price"><s>原价 10</s> 折扣价 8 遗产</p>')+'<button class="go" data-buy="'+i+'"'+(i===M.sk2||(!has&&M.sh<8)?' disabled':'')+'>'+(i===M.sk2?'使用中':has?'使用':M.sh<8?'遗产不足':'解锁并使用')+'</button>','<button data-w="open">‹ 皮肤</button><button data-x="back">回大厅</button>'))}
 const LOG=[
+['12-28p',['苹果网页优化：加到主屏幕全屏游玩、存档防清理引导','网页版新版检测：有更新会提示刷新，不再被缓存卡旧版','存档码带排行榜身份，换设备导入成绩不丢']],
 ['12-28o',['热更新修复：国内更新源、启动即检测、设置页可看更新状态','排行榜秒开：进大厅预加载、本地缓存先显示','受击不再打断蓄力']],
 ['12-28n',['性能修复：冲刺按钮呼吸光改合成动画，不再吃帧']],
 ['12-28m',['新增排行榜：最高层数排名，同层比用时，结算自动提交']],
@@ -467,8 +472,8 @@ function recPage(k){const r=lastRun();
 
 /* ---------- 排行榜（腾讯云 CloudBase，国内直连；连不上静默降级） ---------- */
 const LB_API='https://naked-hamster-d7gzq2klc9c269250.service.tcloudbase.com/leaderboard';
-const LB_VER='2026-12-28o';
-const lbDev=()=>{try{let d=localStorage.getItem('abyss-device');if(!d){d='d-'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2,14));localStorage.setItem('abyss-device',d)}return d}catch(e){return 'd-anonymous-device'}};
+const LB_VER='2026-12-28p';
+let lbDevCache=null;const lbDev=()=>{if(lbDevCache)return lbDevCache;const gen=()=>'d-'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2,14));try{let d=localStorage.getItem('abyss-device')||M.dev;if(!d)d=gen();localStorage.setItem('abyss-device',d);if(M.dev!==d){M.dev=d;saveM()}lbDevCache=d}catch(e){lbDevCache=M.dev||gen()}return lbDevCache};
 const lbEsc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const lbTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 async function lbFetch(url,opt){const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
@@ -520,9 +525,9 @@ const spent=()=>MU.reduce((s,u)=>{for(let l=0;l<(M[u[0]]|0);l++)s+=cost(u,l);ret
 function scr(h){cur=h+'<div class="ch"><button data-w="home">返回大厅</button></div>';panel(cur)}
 function xfer(b){
   const k=b.dataset.x;
-  if(k==='exp'){saveM();panel('<h2>存档码</h2><p>复制后妥善保存，可在其他版本或设备上导入。</p><textarea id="sv" readonly>'+btoa(unescape(encodeURIComponent(JSON.stringify(M))))+'</textarea><div class="ch"><button data-x="cp">复制</button><button data-x="back">返回</button></div>')}
+  if(k==='exp'){saveM();panel('<h2>存档码</h2><p>复制后妥善保存，可在其他版本或设备上导入，排行榜成绩也随之迁移。苹果 Safari 长时间不玩可能清理存档，建议加到主屏幕并保存好存档码。</p><textarea id="sv" readonly>'+btoa(unescape(encodeURIComponent(JSON.stringify(M))))+'</textarea><div class="ch"><button data-x="cp">复制</button><button data-x="back">返回</button></div>')}
   else if(k==='imp')panel('<h2>导入存档</h2><p>粘贴存档码，将覆盖当前进度。</p><textarea id="sv"></textarea><div class="ch"><button data-x="do">导入</button><button data-x="back">返回</button></div>');
-  else if(k==='cp'){const t=$('sv');t.select();try{navigator.clipboard.writeText(t.value).then(()=>{b.textContent='已复制'},()=>{})}catch(e){}}
+  else if(k==='cp'){const t=$('sv');t.select();try{localStorage.setItem('abyss-backup-at',String(Date.now()))}catch(e){}try{navigator.clipboard.writeText(t.value).then(()=>{b.textContent='已复制'},()=>{})}catch(e){}}
   else if(k==='do'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('sv').value.trim()))));if(!o||typeof o.sh!=='number')throw 0;M=Object.assign(JSON.parse(JSON.stringify(DEF)),o);migrate();best=+M.best||0;sndOn=true;setSnd();theme();applyGfx();V=M.sk2;loadSpr('hero',SKINS[M.sk2]||SKINS[0]);ST.open?stRender():(cur.startsWith('<div id="lob">')?home():panel(cur))}catch(e){b.textContent='存档码无效，请重试'}}
   else ST.open?stRender():(cur.startsWith('<div id="lob">')?home():panel(cur));
 }
@@ -579,7 +584,7 @@ $('pn').addEventListener('click',e=>{
     if(!tOpen(g,i)){const t=TL[g][1][i];if(M.cl<t[2]||M.sh<t[3])return;M.sh-=t[3];M.tsh+=t[3];M.sw=M.sw.slice();M.sw[i]=1}
     M.ts[g]=i;saveM();keep(talPage)}
   else if(b.dataset.w==='home')home();
-  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28o</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
+  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28p</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
   else if(b.dataset.w==='help')panel(page('玩法说明','','<p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p><button class="go" data-tu="begin">重看引导关</button>'));
   else if(b.dataset.w==='rec')recPage();
   else if(b.dataset.w==='lb')lbPage();
@@ -1059,7 +1064,7 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-28o | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-28p | 贴图 '+Object.keys(SPR).length+'/5',
     '热更新: '+(window.AbyssShell?AbyssShell.getUpdateStatus():'网页版（无壳）'),
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
@@ -1116,7 +1121,7 @@ function stAct(b){
   else if(k==='hq'){M.hq^=1;saveM();applyGfx();resize()}
   else if(k==='fx'){M.fx^=1;saveM();applyGfx()}
   else if(k==='fs'){goFull();return}
-  else if(k==='upd'){if(window.AbyssShell)AbyssShell.checkUpdateNow();return}
+  else if(k==='upd'){if(window.AbyssShell)AbyssShell.checkUpdateNow();else if(window.__abyssCheckUpdate)window.__abyssCheckUpdate(true);return}
   else if(k==='dg'){dgOpen();return}
   stRender();
 }
@@ -1161,6 +1166,64 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)rq()});
 try{start();showReady();resize()}catch(e){crash(e,'boot')}
 })();
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
+<script>
+/* 网页版增强：SW 热更新检测、存档持久化、苹果主屏幕引导（APK 壳内不跑） */
+(function(){
+if(location.protocol==='file:'||window.AbyssShell)return;
+const CUR='2026-12-28p';
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
+let toastEl=null;
+function toast(html,ms){if(toastEl)toastEl.remove();toastEl=document.createElement('div');
+toastEl.style.cssText='position:fixed;z-index:60;left:50%;transform:translateX(-50%);top:calc(10px + env(safe-area-inset-top,0px));max-width:min(92vw,560px);background:rgba(18,12,28,.94);border:1px solid #8bd9e877;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.55;color:#eeeaf7;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px #000a';
+toastEl.innerHTML=html;document.body.appendChild(toastEl);
+if(ms)setTimeout(()=>{if(toastEl){toastEl.remove();toastEl=null}},ms);return toastEl}
+function btn(t,fn){const b=document.createElement('button');b.textContent=t;
+b.style.cssText='flex:none;padding:5px 12px;border-radius:999px;border:1px solid #8bd9e8;background:#8bd9e8;color:#1c1228;font-size:12px;font-weight:700;cursor:pointer';
+b.onclick=fn;return b}
+function xbtn(fn){const b=document.createElement('button');b.textContent='✕';
+b.style.cssText='flex:none;padding:2px 6px;border:0;background:none;color:#aaa2bb;font-size:14px;cursor:pointer';
+b.onclick=fn;return b}
+/* 存储不可用（私密浏览等）警告 */
+let storeOk=true;try{localStorage.setItem('abyss-probe','1');localStorage.removeItem('abyss-probe')}catch(e){storeOk=false}
+if(!storeOk)addEventListener('load',()=>setTimeout(()=>{const t=toast('<span>当前浏览器无法保存存档（私密浏览？），关掉私密模式再玩，进度才留得住。</span>');
+t.appendChild(xbtn(()=>t.remove()))},1500));
+/* 苹果主屏幕引导：Safari 标签页 7 天不用会被清存档；主屏幕版存储与 Safari 隔离，须先导出存档码 */
+if(IOS&&!standalone&&storeOk){let off=false;try{off=!!localStorage.getItem('abyss-ios-guide-off')}catch(e){}
+if(!off)addEventListener('load',()=>setTimeout(()=>{const t=toast('<span>苹果玩家：点分享 →「添加到主屏幕」，全屏游玩且存档不被清理。已有进度先到设置→维护导出存档码，从主屏幕打开再导入。</span>');
+t.appendChild(btn('知道了',()=>t.remove()));
+t.appendChild(xbtn(()=>{try{localStorage.setItem('abyss-ios-guide-off','1')}catch(e){}t.remove()}))},2500))}
+/* 备份提醒：有进度且 14 天没备份过（网页版） */
+if(storeOk)addEventListener('load',()=>setTimeout(()=>{try{
+const sv=JSON.parse(localStorage.getItem('abyss-save')||'{}');
+const bk=+localStorage.getItem('abyss-backup-at')||0;
+if((sv.best|0)>=5&&Date.now()-bk>14*864e5&&!sessionStorage.getItem('abyss-bk-hint')){
+sessionStorage.setItem('abyss-bk-hint','1');
+const t=toast('<span>好久没备份存档了，建议到设置→维护导出存档码保存一份。</span>');
+t.appendChild(btn('知道了',()=>t.remove()));t.appendChild(xbtn(()=>t.remove()))}}catch(e){}},6000));
+/* 版本检测：拉同源 version.json 比对，有新版提示刷新，不强制打断 */
+let lastCheck=0,notified='';
+window.__abyssCheckUpdate=function(manual){
+const now=Date.now();if(!manual&&now-lastCheck<5*60e3)return;lastCheck=now;
+fetch('version.json?_='+now,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+if(!d||!d.version)return;
+if(d.version!==CUR){if(notified===d.version&&!manual)return;notified=d.version;
+const t=toast('<span>有新版 '+d.version+'（当前 '+CUR+'），刷新即可更新。</span>');
+t.appendChild(btn('刷新更新',()=>location.reload()));
+t.appendChild(xbtn(()=>t.remove()))}
+else if(manual){const t=toast('<span>已是最新版 '+CUR+'</span>',2600);t.appendChild(xbtn(()=>t.remove()))}
+}).catch(()=>{if(manual){const t=toast('<span>检查更新失败，网络不通时玩当前版即可。</span>',3200);t.appendChild(xbtn(()=>t.remove()))}})};
+addEventListener('load',()=>setTimeout(()=>window.__abyssCheckUpdate(false),5000));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)window.__abyssCheckUpdate(false)});
+/* Service Worker：绕 HTTP 缓存查新 sw，回到前台补查 */
+if('serviceWorker' in navigator){let hadCtrl=!!navigator.serviceWorker.controller;
+navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadCtrl)window.__abyssCheckUpdate(true);hadCtrl=true});
+addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(reg=>{
+let lastUp=0;const up=()=>{const n=Date.now();if(n-lastUp<60e3)return;lastUp=n;reg.update().catch(()=>{})};
+up();document.addEventListener('visibilitychange',()=>{if(!document.hidden)up()});
+}).catch(()=>{}))}
+})();
+</script>
 </body>
 </html>
