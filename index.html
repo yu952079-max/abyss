@@ -20,7 +20,7 @@ html,body{margin:0;height:100%;background:#0d0b16;overflow:hidden;color:var(--in
 #jb,#jk{position:fixed;left:0;top:0;border-radius:50%;display:none;pointer-events:none}
 #jb{width:112px;height:112px;margin:-56px 0 0 -56px;border:2px solid #ffffff44;background:#ffffff0d}
 #jk{width:52px;height:52px;margin:-26px 0 0 -26px;background:#ffffff44}
-#dash{position:fixed;z-index:2;right:calc(28px + env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));width:92px;height:92px;border-radius:50%;border:2px solid #8bd9e899;background:#8bd9e81a;color:var(--ink);font:700 17px system-ui,sans-serif;overflow:hidden;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#dash{position:fixed;z-index:2;display:none;right:calc(28px + env(safe-area-inset-right,0px));bottom:calc(28px + env(safe-area-inset-bottom,0px));width:92px;height:92px;border-radius:50%;border:2px solid #8bd9e899;background:#8bd9e81a;color:var(--ink);font:700 17px system-ui,sans-serif;overflow:hidden;padding:0;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 #df{position:absolute;inset:0;background:color-mix(in srgb,var(--acc) 40%,transparent);transform-origin:bottom;transform:scaleY(1)}
 #dash span{position:relative}
 #st{position:fixed;z-index:4;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));width:42px;height:42px;border-radius:50%;border:1px solid #ffffff33;background:#ffffff12;color:var(--ink);font-size:18px;padding:0}
@@ -104,8 +104,7 @@ html,body{margin:0;height:100%;background:#0d0b16;overflow:hidden;color:var(--in
 #ov.set.log #pn{max-height:68%;width:min(100%,300px)}
 #ov.log p{font-size:12px;margin:0 0 8px}
 #pn button.go[data-q]{margin-top:8px}
-html,body,canvas,img,button,#t{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-img{-webkit-user-drag:none;pointer-events:none}
+*{-webkit-touch-callout:none!important;-webkit-user-select:none;user-select:none} input,textarea,select,[contenteditable]{-webkit-touch-callout:default;-webkit-user-select:text;user-select:text} img,canvas{-webkit-user-drag:none} img{pointer-events:none}
 #ov.page{justify-content:center;padding:6px 62px;background:#000000b3}
 #ov.page #pn{width:min(100%,620px);height:100%;max-height:394px;padding:0;overflow:hidden}
 .pg{display:flex;height:100%;text-align:left}
@@ -197,7 +196,7 @@ html.rot #up{width:min(62%,480px)}
 .lbnote{font-size:10px!important;line-height:1.4!important;opacity:.75;margin:4px 0 0!important;text-align:center}
 #lbnick{width:100%;box-sizing:border-box;background:var(--bg);color:var(--ink);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent);border-radius:8px;padding:9px;font-size:15px;text-align:center;user-select:text;-webkit-user-select:text}
 /* 28q 全局多指：界面层禁用浏览器手势接管，滚动由触控层自实现；输入框保留原生文本操作 */
-#ov,#pn,#pn .pg section,#pn .pg nav,#up,#dlg,#t,#c,#lob button,button{touch-action:none}
+#ov,#ov *,#pn,#pn *,#up,#up *,#dlg,#dlg *,#t,#c,#lob button,button{touch-action:none}
 input,textarea,select{touch-action:auto}
 </style>
 </head>
@@ -313,8 +312,7 @@ function noise(t,d,v){if(!nb){nb=AC.createBuffer(1,AC.sampleRate*.2|0,AC.sampleR
 const mkBgm=src=>{const a=new Audio();a.loop=true;a.preload='none';a.src=src;return a};
 if(!M.tr2){M.tr=M.tr===3?2:M.tr===2?0:M.tr;M.tr2=1;saveM()}
 const BGMS=[['水木清华','bgm.mp3',.575],['静廊','lobby.mp3',1.095],['关闭','',0]];
-addEventListener('contextmenu',e=>{if(!e.target.closest('textarea'))e.preventDefault()});
-for(const id of ['c','t','dash'])$(id).addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+const noLP=e=>!(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'));addEventListener('contextmenu',e=>{if(noLP(e))e.preventDefault()},true);addEventListener('selectstart',e=>{if(noLP(e))e.preventDefault()},true);addEventListener('dragstart',e=>{if(noLP(e))e.preventDefault()},true);for(const n of['touchstart','touchmove'])addEventListener(n,e=>{if(noLP(e))e.preventDefault()},{passive:false,capture:true});
 /* 淡入淡出与结算留白；苹果网页不允许脚本改音量，改走增益节点 */
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const TR=BGMS.slice(0,2).map(b=>({el:mkBgm(b[1]),v:0,g:null,k:b[2]}));
@@ -390,6 +388,7 @@ const skin=d=>SKINS[(V+d+SKINS.length)%SKINS.length];
 const numText=()=>owns(V)?(V+1)+' / '+SKINS.length:'解锁 8 遗产';
 function preview(i){const has=owns(i);panel(page('皮肤预览','<p>深渊遗产<br><b style="font-size:24px">'+M.sh+'</b></p>','<img class="big" src="'+SKINS[i]+'" alt="">'+(has?'':'<p class="price"><s>原价 10</s> 折扣价 8 遗产</p>')+'<button class="go" data-buy="'+i+'"'+(i===M.sk2||(!has&&M.sh<8)?' disabled':'')+'>'+(i===M.sk2?'使用中':has?'使用':M.sh<8?'遗产不足':'解锁并使用')+'</button>','<button data-w="open">‹ 皮肤</button><button data-x="back">回大厅</button>'))}
 const LOG=[
+['12-28r',['设置页空白处多指修复，长按不再触发系统图片识别','非战斗状态隐藏重击/万剑/摇杆按钮']],
 ['12-28q',['全局多指触控：界面任意双指点按、面板滚动与点按互不干扰','维护页/设置/大厅/结算多指可用，战斗摇杆+蓄力+万剑+设置可同时操作']],
 ['12-28p',['苹果网页优化：加到主屏幕全屏游玩、存档防清理引导','网页版新版检测：有更新会提示刷新，不再被缓存卡旧版','存档码带排行榜身份，换设备导入成绩不丢']],
 ['12-28o',['热更新修复：国内更新源、启动即检测、设置页可看更新状态','排行榜秒开：进大厅预加载、本地缓存先显示','受击不再打断蓄力']],
@@ -476,7 +475,7 @@ function recPage(k){const r=lastRun();
 
 /* ---------- 排行榜（腾讯云 CloudBase，国内直连；连不上静默降级） ---------- */
 const LB_API='https://naked-hamster-d7gzq2klc9c269250.service.tcloudbase.com/leaderboard';
-const LB_VER='2026-12-28q';
+const LB_VER='2026-12-28r';
 let lbDevCache=null;const lbDev=()=>{if(lbDevCache)return lbDevCache;const gen=()=>'d-'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2,14));try{let d=localStorage.getItem('abyss-device')||M.dev;if(!d)d=gen();localStorage.setItem('abyss-device',d);if(M.dev!==d){M.dev=d;saveM()}lbDevCache=d}catch(e){lbDevCache=M.dev||gen()}return lbDevCache};
 const lbEsc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const lbTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -547,7 +546,7 @@ function die(){if(RUN){RUN.floor=floor;RUN.kills=kills;RUN.end=P.hp<=0?'死于'+
   if(!P.test&&M.id)lbSubmit(score).then(d=>{const el=$('lbmsg');if(el)el.textContent=d?'排行榜第 '+d.rank+' 名':'排行榜暂时连不上，成绩已存本地，联网后自动补交'});
   else if(!P.test){lbPending=score;lbSavePending()}}
 let picks=null,upShown=0;
-function upSync(){{const n=state==='play'&&P?Math.min(3,(P.js||0)/100|0):0,d=$('dash');if(n!==upSync.j){upSync.j=n;d.classList.toggle('j2',n===2);d.classList.toggle('j3',n===3)}}$('up').classList.toggle('mid',state==='up');const u=state==='play'&&P&&P.t0===2,ub=$('ult');ub.style.display=u?'block':'none';
+function upSync(){{const fight=state==='play';if(upSync.f!==fight){upSync.f=fight;$('dash').style.display=fight?'flex':'none';if(!fight){$('ult').style.display='none';$('jb').style.display='none';$('jk').style.display='none'}}const n=fight&&P?Math.min(3,(P.js||0)/100|0):0,d=$('dash');if(n!==upSync.j){upSync.j=n;d.classList.toggle('j2',n===2);d.classList.toggle('j3',n===3)}}$('up').classList.toggle('mid',state==='up');const u=state==='play'&&P&&P.t0===2,ub=$('ult');ub.style.display=u?'block':'none';
   if(u){const mx=Math.max(15,30-(P.um||0)),v=Math.min(mx,P.en);ub.classList.toggle('ready',v>=mx);ub.style.setProperty('--p',v/mx*360+'deg');$('ultn').textContent=v+'/'+mx}
   const on=(state==='play'||state==='up')&&P&&P.pend>0,el=$('up');
   if(on&&!picks){const c=P.upCnt||(P.upCnt={});picks=UP.map((u,i)=>i).filter(i=>(!UP[i][3]||(c[i]||0)<UP[i][3])&&!(UP[i][0].startsWith('万剑·')&&P.t0!==2)&&!(UP[i][0].startsWith('剑气·')&&P.t0!==0)).sort(()=>Math.random()-.5).slice(0,3);upLock=performance.now()+350;el.innerHTML=picks.map(i=>'<button data-u="'+i+'"><b>'+UP[i][0]+'</b><span>'+UP[i][1]+'</span></button>').join('')}
@@ -588,7 +587,7 @@ $('pn').addEventListener('click',e=>{
     if(!tOpen(g,i)){const t=TL[g][1][i];if(M.cl<t[2]||M.sh<t[3])return;M.sh-=t[3];M.tsh+=t[3];M.sw=M.sw.slice();M.sw[i]=1}
     M.ts[g]=i;saveM();keep(talPage)}
   else if(b.dataset.w==='home')home();
-  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28q</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
+  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28r</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
   else if(b.dataset.w==='help')panel(page('玩法说明','','<p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p><button class="go" data-tu="begin">重看引导关</button>'));
   else if(b.dataset.w==='rec')recPage();
   else if(b.dataset.w==='lb')lbPage();
@@ -1068,7 +1067,7 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-28q | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-28r | 贴图 '+Object.keys(SPR).length+'/5',
     '热更新: '+(window.AbyssShell?AbyssShell.getUpdateStatus():'网页版（无壳）'),
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
@@ -1131,6 +1130,7 @@ $('st').onclick=()=>ST.open?stClose():stOpen();
   addEventListener('pointerdown',e=>{
     if(e.pointerType==='mouse'||!inUI(e.target))return;
     if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;
+    e.preventDefault();
     stopInertia();
     const el0=clickable(e.target);
     tracks.set(e.pointerId,{el:el0,sig:el0?el0.tagName+JSON.stringify(el0.dataset)+el0.className:'',sc:scrollBox(e.target),
@@ -1139,6 +1139,7 @@ $('st').onclick=()=>ST.open?stClose():stOpen();
   });
   addEventListener('pointermove',e=>{
     const tr=tracks.get(e.pointerId);if(!tr)return;
+    e.preventDefault();
     const dx=e.clientX-tr.x,dy=e.clientY-tr.y,now=performance.now();
     tr.vy=(e.clientY-tr.ly)/Math.max(1,now-tr.lt);
     tr.lx=e.clientX;tr.ly=e.clientY;tr.lt=now;
@@ -1276,7 +1277,7 @@ try{start();showReady();resize()}catch(e){crash(e,'boot')}
 /* 网页版增强：SW 热更新检测、存档持久化、苹果主屏幕引导（APK 壳内不跑） */
 (function(){
 if(location.protocol==='file:'||window.AbyssShell)return;
-const CUR='2026-12-28q';
+const CUR='2026-12-28r';
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
