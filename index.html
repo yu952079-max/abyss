@@ -212,7 +212,7 @@ input,textarea,select{touch-action:auto}
 (()=>{
 const W=960,H=540,cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id),TAU=6.283;
 let S=1,ox=0,oy=0,bg=null,hue=265,P,E=[],B=[],K=[],F=[],FX=[],FL=[];
-let floor=1,kills=0,fk=0,boss=null,state='ready',last=0,spT=0,shake=0,flash=0,stop=0,msg='',msgT=0,now=0,dq=-1,upLock=0;window.__abyssVersion='2026-12-29b';window.__abyssState=()=>state;
+let floor=1,kills=0,fk=0,boss=null,state='ready',last=0,spT=0,shake=0,flash=0,stop=0,msg='',msgT=0,now=0,dq=-1,upLock=0;window.__abyssVersion='2026-12-29c';window.__abyssState=()=>state;
 let best=0,sndOn=true;
 const DEF={sh:0,hp:0,dm:0,sp:0,mg:0,rv:0,bn:0,cr:0,lk:0,cd:0,bx:0,th:3,sk2:-1,vb:50,vs:50,shk:1,v9:0,v10:0,hv:[1,0,0],v8:0,tsp:0,tsh:0,v7:0,sw:[0,0,0],cl:0,ul:0,hl:0,tn:0,sk5:0,pr2:0,tr:0,tr2:0,sk4:0,own:[0],sk3:0,hm:0,hbest:1,cry:0,ts:[0,0,0],ub:[0,0,0],tp:0,u3:0,hq:1,fx:1,dg:0};
 let M=JSON.parse(JSON.stringify(DEF)),Q=1,ft=16,qLock=0,cur='',combo=0,comboT=0;
@@ -347,20 +347,20 @@ const T={
   bat:{r:11,hp:f=>14+f*3,sp:f=>125+f*4,dm:f=>6+f,c:'#e8587f'},
   brute:{r:22,hp:f=>70+f*16,sp:f=>52+f*2,dm:f=>14+f*2,c:'#a8508c'},
   spit:{r:14,hp:f=>28+f*6,sp:f=>72,dm:f=>7+f,c:'#d98a4c'},
-  boss:{r:34,hp:f=>520+f*150+f*f*8,sp:f=>62,dm:f=>18+f*3,c:'#ff4f8b'}
+  boss:{r:34,hp:f=>Math.round(678*Math.pow(P&&P.hm?1.10:1.08,f-1)),sp:f=>62,dm:f=>Math.round(21*Math.pow(P&&P.hm?1.10:1.08,f-1)),c:'#ff4f8b'}
 };
 const UP=[
   ['锋刃','攻击伤害 +10',p=>p.dm+=6],
-  ['轻盈步伐','移动速度 +24%',p=>p.sp*=1.15],
+  ['轻盈步伐','移动速度 +24%（限3次）',p=>p.sp*=1.15,3],
   ['生命扩容','最大生命 +48，并回复 48',p=>{p.mx+=30;p.hp=Math.min(p.mx,p.hp+30)}],
-  ['迅捷连斩','挥剑间隔缩短 29%',p=>p.cd*=.82],
+  ['迅捷连斩','挥剑间隔缩短 20%（限3次）',p=>p.cd*=.875,3],
   ['汲取','每击败一个敌人回复 5 点生命',p=>p.lk+=3],
   ['宽刃','横扫范围与角度更大',p=>{p.rg+=18;p.ar+=.22}],
-  ['致命一击','暴击率 +16%（暴击双倍伤害）',p=>p.cr+=.1],
-  ['烈焰','灼烧路径伤害 +80%，持续更久',p=>p.bm+=.5],
+  ['致命一击','暴击率 +16%（暴击双倍伤害，限3次）',p=>p.cr+=.1,3],
+  ['烈焰','灼烧路径伤害 +50%，持续更久（限3次）',p=>p.bm+=.3125,3],
   ['万剑·减阈','万剑归宗所需击杀 -5（限2次）',p=>p.um=(p.um||0)+5,2],
   ['万剑·余烬','2格以上剑势放万剑时，额外生成灼烧剑阵（限1次）',p=>p.uf=1,1],
-  ['剑气·双月','满3格剑势时，普攻额外劈出一道月牙剑气（限1次）',p=>p.sw2=1,1],
+  ['剑气·双月','满3格剑势时，普攻剑气放大并增伤（限1次）',p=>p.sw2=1,1],
   ['剑气·聚势','暴击额外回复 8 点剑势（限2次）',p=>p.jsc=(p.jsc||0)+8,2]
 ];
 const need=()=>Math.round((12+floor*2)*2/3);
@@ -392,6 +392,7 @@ const skin=d=>SKINS[(V+d+SKINS.length)%SKINS.length];
 const numText=()=>owns(V)?(V+1)+' / '+SKINS.length:'解锁 8 遗产';
 function preview(i){const has=owns(i);panel(page('皮肤预览','<p>深渊遗产<br><b style="font-size:24px">'+M.sh+'</b></p>','<img class="big" src="'+SKINS[i]+'" alt="">'+(has?'':'<p class="price"><s>原价 10</s> 折扣价 8 遗产</p>')+'<button class="go" data-buy="'+i+'"'+(i===M.sk2||(!has&&M.sh<8)?' disabled':'')+'>'+(i===M.sk2?'使用中':has?'使用':M.sh<8?'遗产不足':'解锁并使用')+'</button>','<button data-w="open">‹ 皮肤</button><button data-x="back">回大厅</button>'))}
 const LOG=[
+['12-29c',['守层者血条加宽加高，更醒目','排行榜点开可看当时加点与天赋','剑气·双月改为单道放大剑气','设置声音页新增 BGM 版权声明','导出存档改为直接复制，只提示保存成功','局内增益超过 50% 封顶 50%','二格剑势重击只格挡震波，满格才震碎弹幕','局内百分比卡每张限选 3 次，后期只出数值卡','守层者每层增强：普通 +8%，困难 +10%','性能优化：弹幕/火焰绘制减负']],
 ['12-29b',['守层者在场时小怪最多 4 只，补怪变慢','删除灼烧蔓延天赋']],
 ['12-29a',['离线时只保留最好的一条待提交成绩','导入存档时过滤异常内容']],
 ['12-28s',['热更新修复：新版下载后在非对局自动应用，提示区分当前页面与待生效版本','补 12-28d 更新日志']],
@@ -483,7 +484,7 @@ function recPage(k){const r=lastRun();
 
 /* ---------- 排行榜（腾讯云 CloudBase，国内直连；连不上静默降级） ---------- */
 const LB_API='https://naked-hamster-d7gzq2klc9c269250.service.tcloudbase.com/leaderboard';
-const LB_VER='2026-12-29b';
+const LB_VER='2026-12-29c';
 let lbDevCache=null;const lbDev=()=>{if(lbDevCache)return lbDevCache;const gen=()=>'d-'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2,14));try{let d=localStorage.getItem('abyss-device')||M.dev;if(!d)d=gen();localStorage.setItem('abyss-device',d);if(M.dev!==d){M.dev=d;saveM()}lbDevCache=d}catch(e){lbDevCache=M.dev||gen()}return lbDevCache};
 const lbEsc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const lbTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -511,7 +512,8 @@ function lbLoad(){if(lbLoading)return lbLoading;
 function lbPreload(){if(Date.now()-lbCacheAt>60000)lbLoad().catch(()=>{})}
 function lbRender(d){
   const el=$('lbbody');if(!el)return;
-  const row=r=>'<div class="lbrow'+(d.me&&r.rank===d.me.rank?' me':'')+'"><b>'+r.rank+'</b><span>'+lbEsc(r.nick)+(r.hard?' <span class="hd">困难</span>':'')+'</span><em>第 '+r.floor+' 层 · '+lbTime(r.time)+' · '+r.kills+' 杀</em></div>';
+  const bld=r=>{const b=r.build;if(!b||!Array.isArray(b.m)||!Array.isArray(b.t))return '加点天赋：未记录';const tn=(g,i)=>TL[g]&&TL[g][1][i]?TL[g][1][i][0]:'无';return '加点 锋芒'+(b.m[0]|0)+' 体魄'+(b.m[1]|0)+' 迅足'+(b.m[2]|0)+' 回血'+(b.m[3]|0)+'<br>天赋 '+tn(0,b.t[0])+' · '+tn(1,b.t[1])+' · '+tn(2,b.t[2])+'<br>普攻增强 '+(b.sq|0)+' 级 · 万剑归宗 '+(b.ul|0)+' 级'};
+  const row=r=>'<div class="lbrow'+(d.me&&r.rank===d.me.rank?' me':'')+'" data-lbb="'+r.rank+'" style="cursor:pointer"><b>'+r.rank+'</b><span>'+lbEsc(r.nick)+(r.hard?' <span class="hd">困难</span>':'')+' <span class="hd">▾</span></span><em>第 '+r.floor+' 层 · '+lbTime(r.time)+' · '+r.kills+' 杀</em><div class="lbb" id="lbb'+r.rank+'" style="display:none;grid-column:1/-1;font-size:12px;color:var(--mute);line-height:1.6">'+bld(r)+'</div></div>';
   el.innerHTML=(d.rows.length?d.rows.map(row).join(''):'<p>还没有成绩，打完一局就来上榜。</p>')+
     (d.me&&d.me.rank>100?'<p>你的名次：第 '+d.me.rank+' 名（第 '+d.me.floor+' 层 · '+lbTime(d.me.time)+'）</p>':'')+
     (M.id?'':'<p>结算时填个名字就能上榜。</p>');
@@ -537,7 +539,7 @@ const spent=()=>MU.reduce((s,u)=>{for(let l=0;l<(M[u[0]]|0);l++)s+=cost(u,l);ret
 function scr(h){cur=h+'<div class="ch"><button data-w="home">返回大厅</button></div>';panel(cur)}
 function xfer(b){
   const k=b.dataset.x;
-  if(k==='exp'){saveM();panel('<h2>存档码</h2><p>复制后妥善保存，可在其他版本或设备上导入，排行榜成绩也随之迁移。苹果 Safari 长时间不玩可能清理存档，建议加到主屏幕并保存好存档码。</p><textarea id="sv" readonly>'+btoa(unescape(encodeURIComponent(JSON.stringify(M))))+'</textarea><div class="ch"><button data-x="cp">复制</button><button data-x="back">返回</button></div>')}
+  if(k==='exp'){saveM();const code=btoa(unescape(encodeURIComponent(JSON.stringify(M))));try{localStorage.setItem('abyss-backup-at',String(Date.now()))}catch(e){}const done=ok=>toast(ok?'保存成功，存档码已复制':'复制失败，存档未导出，请重试',2600);try{navigator.clipboard.writeText(code).then(()=>done(true),()=>done(false))}catch(e){done(false)}}
   else if(k==='imp')panel('<h2>导入存档</h2><p>粘贴存档码，将覆盖当前进度。</p><textarea id="sv"></textarea><div class="ch"><button data-x="do">导入</button><button data-x="back">返回</button></div>');
   else if(k==='cp'){const t=$('sv');t.select();try{localStorage.setItem('abyss-backup-at',String(Date.now()))}catch(e){}try{navigator.clipboard.writeText(t.value).then(()=>{b.textContent='已复制'},()=>{})}catch(e){}}
   else if(k==='do'){try{const o=JSON.parse(decodeURIComponent(escape(atob($('sv').value.trim()))));if(!o||typeof o.sh!=='number')throw 0;M=Object.assign(JSON.parse(JSON.stringify(DEF)),o);migrate();best=+M.best||0;sndOn=true;setSnd();theme();applyGfx();V=M.sk2;loadSpr('hero',SKINS[M.sk2]||SKINS[0]);ST.open?stRender():(cur.startsWith('<div id="lob">')?home():panel(cur))}catch(e){b.textContent='存档码无效，请重试'}}
@@ -548,7 +550,7 @@ function resume(){if(state!=='pause')return;ST.open=0;state='play';$('ov').style
 function showReady(){state='ready';home();if(FRESH&&!M.tut)askName(true)}
 function die(){if(RUN){RUN.floor=floor;RUN.kills=kills;RUN.end=P.hp<=0?'死于'+RUN.last+(boss?'（Boss 战中）':''):'主动结束';try{localStorage.setItem('abyss-run',JSON.stringify(RUN))}catch(e){}}ST.open=0;state='dead';sfx('die');if(P.test){}else if(P.hm)M.hbest=Math.max(M.hbest,floor);else best=Math.max(best,floor);
   const g=P.test?0:(floor*4+Math.floor(kills/5))*(P.hm?2:1);M.sh+=g;saveM();
-  const score={floor,time:Math.max(5,Math.round(RUN?RUN.t:0)),kills,hard:P.hm?1:0};
+  const score={floor,time:Math.max(5,Math.round(RUN?RUN.t:0)),kills,hard:P.hm?1:0,build:{m:[M.dm|0,M.hp|0,M.sp|0,M.hl|0],t:[P.t0,P.t1,P.t2],sq:M.sq|0,ul:M.ul|0}};
   scr('<h2>'+(P.hp<=0?'你倒在回廊中':'结算本局')+'</h2><p>'+(RUN?RUN.end:'')+'</p><p>抵达第 '+floor+' 层，击败 '+kills+' 个敌人。最深记录：第 '+(P.hm?M.hbest:best)+' 层。</p><p>获得深渊遗产 +'+g+'。</p>'+
     (P.test?'':M.id?'<p id="lbmsg">成绩提交中…</p>':'<p>填个名字，成绩上排行榜</p><input id="lbnick" maxlength="8" placeholder="你的名字" autocomplete="off"><p class="lbnote">昵称与成绩将存储于中国大陆服务器，用于排行榜展示。</p><button data-lb="join">提交成绩</button><p id="lbmsg"></p>')+
     '<button class="go">再来一次</button>');
@@ -567,6 +569,8 @@ function choose(i){if((state!=='play'&&state!=='up')||!picks||performance.now()<
 $('up').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();choose(+b.dataset.u)}});
 addEventListener('keydown',e=>{if(picks&&'123'.includes(e.key))choose(picks[e.key-1])});
 $('pn').addEventListener('click',e=>{
+  const lbr=e.target.closest('[data-lbb]');if(lbr){const d=$('lbb'+lbr.dataset.lbb);if(d)d.style.display=d.style.display==='none'?'block':'none';return}
+  if(e.target.closest('[data-bgmnote]')){const d=$('bgmnote');if(d)d.style.display=d.style.display==='none'?'block':'none';return}
   if(e.target.closest('[data-hl]')&&!e.target.closest('button')){hlOpen^=1;const d=$('pn').querySelector('.hld'),a=$('pn').querySelector('.arw');if(d)d.hidden=!hlOpen;if(a)a.textContent=hlOpen?'▾':'▸';return}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.m!==undefined){const u=MU[+b.dataset.m],l=M[u[0]],c=cost(u,l);if(l<u[4]&&M.sh>=c){M.sh-=c;M[u[0]]++;saveM();keep(tree)}}
@@ -596,7 +600,7 @@ $('pn').addEventListener('click',e=>{
     if(!tOpen(g,i)){const t=TL[g][1][i];if(M.cl<t[2]||M.sh<t[3])return;M.sh-=t[3];M.tsh+=t[3];M.sw=M.sw.slice();M.sw[i]=1}
     M.ts[g]=i;saveM();keep(talPage)}
   else if(b.dataset.w==='home')home();
-  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-29b</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
+  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-29c</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
   else if(b.dataset.w==='help')panel(page('玩法说明','','<p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p><button class="go" data-tu="begin">重看引导关</button>'));
   else if(b.dataset.w==='rec')recPage();
   else if(b.dataset.w==='lb')lbPage();
@@ -621,7 +625,7 @@ $('pn').addEventListener('click',e=>{
 function nextFloor(){if(TUT){boss=null;E.length=0;B.length=0;return}W2=[];if(P&&M.hl){const heal=P.mx*.05*Math.min(5,M.hl|0),over=P.hp+heal-P.mx;P.hp=Math.min(P.mx,P.hp+heal);if(over>0){const gain=Math.min(P.mx*.25,(P.shield||0)+over*.5)-(P.shield||0);P.shield=(P.shield||0)+Math.max(0,gain);if(gain>=1)float(P.x,P.y-36,'护盾 +'+Math.round(gain),'#ffffff')}}if(P)P.js=Math.max(P&&P.t0===0&&(M.sq|0)>=2?100:0,Math.floor((P.js||0)/100)*100-100);if(!P.test){M.cl=Math.max(M.cl,floor);if(floor>=3){const two=Math.random()<Math.min(.6,.1+.08*(floor-3))+(P.hm?.2:0);M.tp+=two?2:1;float(W/2,H/2-60,'天赋点 +'+(two?2:1),'#ffe27a')}}saveM();if(RUN){RUN.fl.push(floor+'层 '+Math.round(RUN.t-RUN.ft)+'/'+Math.round(RUN.bt)+'s');RUN.ft=RUN.t;RUN.bt=0}floor++;fk=0;boss=null;E.length=0;B.length=0;hue=(hue+37)%360;makeBg();sfx('fl');say('深入第 '+floor+' 层',1.8);spT=1.2;PZ=[];MT=[];P.pend++;state='up';$('st').style.display='none';upSync()}
 
 /* ---------- 生成与战斗 ---------- */
-function spawn(k,x,y){const e=spawn0(k,x,y);if(e&&P&&P.hm){e.hp*=1.24;e.mx*=1.24;e.dm*=1.156}return e}
+function spawn(k,x,y){const e=spawn0(k,x,y);if(e&&P&&P.hm&&k!=='boss'){e.hp*=1.24;e.mx*=1.24;e.dm*=1.156}return e}
 function spawn0(k,x,y){
   const t=T[k],a=Math.random()*TAU;
   if(x===undefined){x=W/2+Math.cos(a)*(W/2+40);y=H/2+Math.sin(a)*(H/2+40)}
@@ -645,8 +649,7 @@ function kill(e){
   if(e.k==='boss')nextFloor();
 }
 function sweep(){
-  FX.push({x:P.x,y:P.y,a:P.face,t:.2,rg:P.rg,ar:P.ar});sfx('swing');if(P.t0===0){const L=M.sq|0;wave(P.x,P.y,P.face,P.dm*(.6+.06*(L-1))*P.k0,.55,false);if(L>=6&&++P.sc%3===0){wave(P.x,P.y,P.face,P.dm*(1.2+.1*(L-6))*P.k0,.9,false,null,32);W2[W2.length-1].boom=1}}
-  if(P.t0===0&&(P.sw2||(M.sq|0)>=3)&&(P.js||0)>=300){P.js-=50;wave(P.x,P.y,P.face,P.dm*1.4*P.k0,.8,false,null,30)}
+  FX.push({x:P.x,y:P.y,a:P.face,t:.2,rg:P.rg,ar:P.ar});sfx('swing');if(P.t0===0){const L=M.sq|0,big=(P.sw2||L>=3)&&(P.js||0)>=300;if(big)P.js-=50;wave(P.x,P.y,P.face,P.dm*((.6+.06*(L-1))+(big?1.4:0))*P.k0,big?.8:.55,false,null,big?34:14);if(L>=6&&++P.sc%3===0){wave(P.x,P.y,P.face,P.dm*(1.2+.1*(L-6))*P.k0,.9,false,null,32);W2[W2.length-1].boom=1}}
   let hitN=0,crN=0;
   const crRate=P.cr+(P.ut>0?.06+.015*(M.ul|0):0),crMul=2+(P.ut>0?.15+.05*(M.ul|0):0);
   for(const e of E){
@@ -666,7 +669,7 @@ function sweep(){
 }
 function wave(x,y,a,dm,t,split,hit,r){W2.push({x,y,a,dm,t,split,r:r||14,hit:new Set(hit)})}
 function blast(x,y,r,dm,push){RG.push({x,y,r,t:.3});for(const e of E){if(e.dead||Math.hypot(e.x-x,e.y-y)>r+e.r)continue;e.hp-=dm;e.hit=.15;const d=Math.hypot(e.x-x,e.y-y)||1,k=e.k==='boss'?push*.25:push;e.kx+=(e.x-x)/d*k;e.ky+=(e.y-y)/d*k;if(e.hp<=0)kill(e)}}
-UP.push(['剑气·剑意','剑气威力 +40%',p=>p.k0+=.25],['万剑·剑意','万剑威力 +40%',p=>p.k0+=.25],['重势','重击威力 +55%',p=>p.k1+=.35],['侵蚀','持续伤害 +55%',p=>p.k2+=.35]);
+UP.push(['剑气·剑意','剑气威力 +25%（限3次）',p=>p.k0+=.25,3],['万剑·剑意','万剑威力 +25%（限3次）',p=>p.k0+=.25,3],['重势','重击威力 +35%（限3次）',p=>p.k1+=.35,3],['侵蚀','持续伤害 +35%（限3次）',p=>p.k2+=.35,3]);
 function slam(){
   const lv=(P.js||0)/100|0;
   if(lv>=3){
@@ -676,7 +679,6 @@ function slam(){
     float(P.x,P.y-32,'破势·震碎!','#ffd84d',true);
   }else if(lv===2){
     P.js-=100;const r=115+15*P.k1;
-    for(const b of B)if(Math.hypot(b.x-P.x,b.y-P.y)<r){b.dead=true;burst(b.x,b.y,'#8bd9e8',2)}
     blast(P.x,P.y,r,P.dm*(1.4+P.k1*.6),700);
     float(P.x,P.y-28,'格挡震波','#8bd9e8');
   }
@@ -874,7 +876,8 @@ const loadSpr=(k,src)=>{
       }
     }
     bg.putImageData(id,0,0);
-    const tint=c=>{const v=document.createElement('canvas');v.width=im.width;v.height=im.height;const g=v.getContext('2d');g.drawImage(base,0,0);if(c){g.globalCompositeOperation='source-atop';g.fillStyle=c;g.fillRect(0,0,v.width,v.height)}return v};
+    if(base.width>192){const sc=document.createElement('canvas');sc.width=192;sc.height=Math.round(base.height*192/base.width);sc.getContext('2d').drawImage(base,0,0,sc.width,sc.height);base.width=sc.width;base.height=sc.height;base.getContext('2d').drawImage(sc,0,0)}
+    const tint=c=>{const v=document.createElement('canvas');v.width=base.width;v.height=base.height;const g=v.getContext('2d');g.drawImage(base,0,0);if(c){g.globalCompositeOperation='source-atop';g.fillStyle=c;g.fillRect(0,0,v.width,v.height)}return v};
     SPR[k]={n:base,w:tint('#ffffffd9'),r:tint('#ff2a5c66')};
   };
   im.src=src;
@@ -896,7 +899,7 @@ loadSpr('hero',SKINS[M.sk2]||SKINS[0]);
 function sprite(k,mode,x,y,w,left){
   const s=SPR[k];if(!s)return false;
   const i=s[mode],h=w*i.height/i.width;
-  ctx.save();ctx.translate(x,y);if(left)ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(i,-w/2,-h/2,w,h);ctx.restore();
+  ctx.save();ctx.translate(x,y);if(left)ctx.scale(-1,1);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='low';ctx.drawImage(i,-w/2,-h/2,w,h);ctx.restore();
   return true;
 }
 /* 剑气：两端收成尖锋的月牙，h 半高，t 中段厚度 */
@@ -913,17 +916,16 @@ function draw(){
 
   ctx.globalCompositeOperation='lighter';
   ctx.globalAlpha=1;
-  for(const n of FL){const s=22+Math.sin(now*9+n.x)*3;ctx.globalAlpha=Math.min(.4,n.t*.2);gd(G.f,n.x-s/2,n.y-s/2,s,s)}
+  for(let fi=0;fi<FL.length;fi+=FL.length>36?2:1){const n=FL[fi];const s=22+Math.sin(now*9+n.x)*3;ctx.globalAlpha=Math.min(.4,n.t*.2);gd(G.f,n.x-s/2,n.y-s/2,s,s)}
   ctx.globalAlpha=1;
-  for(const b of B)gd(G.b,b.x-15,b.y-15,30,30);
+  
   gd(G.p,P.x-48,P.y-48,96,96);
   ctx.globalCompositeOperation='source-over';
 
   for(const e of E){
     if(e.ph){ctx.strokeStyle=e.tel?'#ffd27a':'#ff2a5c';ctx.lineWidth=e.tel?6:3;ctx.beginPath();ctx.arc(e.x,e.y,e.r+8+(e.tel?Math.sin(now*30)*3:0),0,TAU);ctx.stroke()}
     ctx.fillStyle='#0006';ctx.beginPath();ctx.ellipse(e.x,e.y+e.r*1.15,e.r*1.1,e.r*.34,0,0,TAU);ctx.fill();
-    ctx.strokeStyle='#ff5a6e99';ctx.lineWidth=2;ctx.stroke();
-    if(!sprite(e.k,e.hit>0?'w':e.ph?'r':'n',e.x,e.y+Math.sin(now*8+e.x*.05)*2,e.r*(e.k==='boss'?3.2:4),P.x<e.x)){
+        if(!sprite(e.k,e.hit>0?'w':e.ph?'r':'n',e.x,e.y+Math.sin(now*8+e.x*.05)*2,e.r*(e.k==='boss'?3.2:4),P.x<e.x)){
     ctx.fillStyle=e.hit>0?'#fff':e.ph?'#ff2a5c':e.t.c;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,TAU);ctx.fill();
     ctx.strokeStyle='#ffffff55';ctx.lineWidth=e.k==='boss'?4:2;ctx.stroke();
     const a=Math.atan2(P.y-e.y,P.x-e.x),cx=e.x+Math.cos(a)*e.r*.3,cy=e.y+Math.sin(a)*e.r*.3,px=-Math.sin(a)*e.r*.3,py=Math.cos(a)*e.r*.3,er=Math.max(2,e.r*.16);
@@ -931,7 +933,7 @@ function draw(){
     }
     if(e.k!=='boss'&&e.hp<e.mx){ctx.fillStyle='#211522';ctx.fillRect(e.x-e.r,e.y-e.r-10,e.r*2,4);ctx.fillStyle='#f18ca6';ctx.fillRect(e.x-e.r,e.y-e.r-10,e.r*2*Math.max(0,e.hp/e.mx),4)}
   }
-  for(const b of B){ctx.fillStyle='#fff';ctx.strokeStyle='#ff3d55';ctx.lineWidth=3;ctx.beginPath();ctx.arc(b.x,b.y,5.5,0,TAU);ctx.fill();ctx.stroke()}
+  ctx.fillStyle='#ff8098';ctx.beginPath();for(const b of B){ctx.moveTo(b.x+9,b.y);ctx.arc(b.x,b.y,9,0,TAU)}ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();for(const b of B){ctx.moveTo(b.x+4.5,b.y);ctx.arc(b.x,b.y,4.5,0,TAU)}ctx.fill()
   for(const m of MT){ctx.globalAlpha=.8;ctx.strokeStyle='#ffb36b';ctx.lineWidth=3;ctx.beginPath();ctx.arc(m.x,m.y,m.r,0,TAU);ctx.stroke();const y=m.y-m.t*520;ctx.fillStyle='#ffcf8a';ctx.beginPath();ctx.arc(m.x,y,16,0,TAU);ctx.fill();ctx.fillStyle='#ff7a3d88';ctx.fillRect(m.x-7,y-60,14,52)}
   for(const z of PZ){ctx.globalAlpha=Math.min(.28,z.t*.15);ctx.fillStyle='#7ddc6a';ctx.beginPath();ctx.ellipse(z.x,z.y,45,28,0,0,TAU);ctx.fill()}
   for(const w of W2){const r=w.r,al=Math.min(1,w.t*4);ctx.save();ctx.translate(w.x,w.y);ctx.rotate(w.a);
@@ -994,7 +996,7 @@ function draw(){
   if(P.pend>1){ctx.textAlign='left';ctx.font='bold 14px system-ui,sans-serif';ctx.fillStyle=th[4];ctx.fillText('待选强化 '+P.pend,24,112)}
   box(W/2-105,10,210,32,th[1]+'d9',16);ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 16px system-ui,sans-serif';
   ctx.fillText((P.hm?'困难 · ':'')+'第 '+floor+' 层 · '+(boss?'守层者':Math.min(fk,need())+' / '+need()),W/2,32);
-  if(boss&&!boss.dead)bar(W/2-160,50,320,9,boss.hp/boss.mx,'#ff4f8b');
+  if(boss&&!boss.dead){bar(W/2-230,44,460,16,boss.hp/boss.mx,'#ff4f8b');ctx.fillStyle='#fff';ctx.font='bold 12px system-ui,sans-serif';ctx.fillText(Math.ceil(Math.max(0,boss.hp))+' / '+Math.ceil(boss.mx),W/2,57)}
   box(W-226,12,116,30,th[1]+'d9',15);ctx.fillStyle=th[4];ctx.font='14px system-ui,sans-serif';ctx.fillText('击败 '+kills,W-168,32);
   if(combo>=3){ctx.textAlign='right';ctx.fillStyle='#ffe27a';ctx.font='bold '+(15+Math.min(combo,30)*.3)+'px system-ui,sans-serif';ctx.fillText('连杀 ×'+combo,W-116,66)}
   if(DG.show){ctx.fillStyle='#ffffff66';ctx.font='11px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(Math.round(1000/ft)+' fps · 画质 '+Math.round(Q*100)+'%',18,H-14);dgDraw()}
@@ -1075,7 +1077,7 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-29b | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-29c | 贴图 '+Object.keys(SPR).length+'/5',
     '热更新: '+(window.AbyssShell?AbyssShell.getUpdateStatus():'网页版（无壳）'),
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
@@ -1217,7 +1219,7 @@ function stHtml(){
   const inGame=ST.from==='play'||ST.from==='pause',tab=ST.tab||0;
   const row=(a,t,r)=>'<button class="row" '+a+'><b>'+t+'</b><em>'+r+'</em></button>';
   const vol=(k,t)=>'<div class="row vol"><b>'+t+'</b><span><button data-vol="'+k+':-10" aria-label="调低">−</button><i>'+M[k]+'%</i><button data-vol="'+k+':10" aria-label="调高">+</button></span></div>';
-  const body=['<div class="row"><b>背景音乐</b><span style="display:flex;gap:6px">'+BGMS.map((b,i)=>'<button data-tr="'+i+'" style="padding:4px 10px;border-radius:999px;font-size:12px;'+(i===M.tr?'background:var(--acc);color:#1c1228;font-weight:700':'')+'">'+b[0]+'</button>').join('')+'</span></div>'+vol('vb','音乐音量')+vol('vs','音效音量'),
+  const body=['<div class="row"><b>背景音乐</b><span style="display:flex;gap:6px">'+BGMS.map((b,i)=>'<button data-tr="'+i+'" style="padding:4px 10px;border-radius:999px;font-size:12px;'+(i===M.tr?'background:var(--acc);color:#1c1228;font-weight:700':'')+'">'+b[0]+'</button>').join('')+'</span></div>'+vol('vb','音乐音量')+vol('vs','音效音量')+'<div class="row" data-bgmnote="1" style="cursor:pointer"><b>BGM 声明</b><span>点开 ›</span></div><div id="bgmnote" style="display:none;font-size:12px;line-height:1.7;color:var(--mute);padding:6px 2px">《水木清华》原作者：sleepyyer，未获授权，未滥用音源，未商用。<br>《静廊》原作者：未记录，未获授权，未滥用音源，未商用。</div>',
     row('data-s="fs"','全屏','›')+row('data-s="shk"','屏幕晃动',sw(M.shk?'开':'关'))+row('data-s="hq"','画质',M.hq?'高':'低')+row('data-s="fx"','光效',M.fx?'高':'低'),
     '<div class="ch">'+TH.map((t,i)=>'<button data-th="'+i+'" style="border:2px solid '+(i===(M.th|0)?t[4]:'transparent')+';background:'+t[2]+'"><b><i style="color:'+t[3]+';font-style:normal">● </i>'+t[5]+'</b></button>').join('')+'</div>',
     row('data-s="upd"','检查更新',(window.AbyssShell?'›':'网页版'))+row('data-s="dg"','性能诊断','›')+row('data-x="exp"','导出存档','›')+row('data-x="imp"','导入存档','›')+(inGame?'':row('data-tu="f8"','测试：从第 8 层开始','不计奖励 ›')+row('data-tu="rename"','修改名字',(M.id||'未设置')+' ›'))];
@@ -1285,7 +1287,7 @@ try{start();showReady();resize()}catch(e){crash(e,'boot')}
 /* 网页版增强：SW 热更新检测、存档持久化、苹果主屏幕引导（APK 壳内不跑） */
 (function(){
 if(location.protocol==='file:'||window.AbyssShell)return;
-const CUR='2026-12-29b';
+const CUR='2026-12-29c';
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
