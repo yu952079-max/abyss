@@ -212,7 +212,7 @@ input,textarea,select{touch-action:auto}
 (()=>{
 const W=960,H=540,cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id),TAU=6.283;
 let S=1,ox=0,oy=0,bg=null,hue=265,P,E=[],B=[],K=[],F=[],FX=[],FL=[];
-let floor=1,kills=0,fk=0,boss=null,state='ready',last=0,spT=0,shake=0,flash=0,stop=0,msg='',msgT=0,now=0,dq=-1,upLock=0;
+let floor=1,kills=0,fk=0,boss=null,state='ready',last=0,spT=0,shake=0,flash=0,stop=0,msg='',msgT=0,now=0,dq=-1,upLock=0;window.__abyssVersion='2026-12-28s';window.__abyssState=()=>state;
 let best=0,sndOn=true;
 const DEF={sh:0,hp:0,dm:0,sp:0,mg:0,rv:0,bn:0,cr:0,lk:0,cd:0,bx:0,th:3,sk2:-1,vb:50,vs:50,shk:1,v9:0,hv:[1,0,0],v8:0,tsp:0,tsh:0,v7:0,sw:[0,0,0],cl:0,ul:0,hl:0,tn:0,sk5:0,pr2:0,tr:0,tr2:0,sk4:0,own:[0],sk3:0,hm:0,hbest:1,cry:0,ts:[0,0,0],ub:[0,0,0],tp:0,u3:0,hq:1,fx:1,dg:0};
 let M=JSON.parse(JSON.stringify(DEF)),Q=1,ft=16,qLock=0,cur='',combo=0,comboT=0;
@@ -388,6 +388,7 @@ const skin=d=>SKINS[(V+d+SKINS.length)%SKINS.length];
 const numText=()=>owns(V)?(V+1)+' / '+SKINS.length:'解锁 8 遗产';
 function preview(i){const has=owns(i);panel(page('皮肤预览','<p>深渊遗产<br><b style="font-size:24px">'+M.sh+'</b></p>','<img class="big" src="'+SKINS[i]+'" alt="">'+(has?'':'<p class="price"><s>原价 10</s> 折扣价 8 遗产</p>')+'<button class="go" data-buy="'+i+'"'+(i===M.sk2||(!has&&M.sh<8)?' disabled':'')+'>'+(i===M.sk2?'使用中':has?'使用':M.sh<8?'遗产不足':'解锁并使用')+'</button>','<button data-w="open">‹ 皮肤</button><button data-x="back">回大厅</button>'))}
 const LOG=[
+['12-28s',['热更新修复：新版下载后在非对局自动应用，提示区分当前页面与待生效版本','补 12-28d 更新日志']],
 ['12-28r',['设置页空白处多指修复，长按不再触发系统图片识别','非战斗状态隐藏重击/万剑/摇杆按钮']],
 ['12-28q',['全局多指触控：界面任意双指点按、面板滚动与点按互不干扰','维护页/设置/大厅/结算多指可用，战斗摇杆+蓄力+万剑+设置可同时操作']],
 ['12-28p',['苹果网页优化：加到主屏幕全屏游玩、存档防清理引导','网页版新版检测：有更新会提示刷新，不再被缓存卡旧版','存档码带排行榜身份，换设备导入成绩不丢']],
@@ -402,6 +403,7 @@ const LOG=[
 ['12-28g',['天赋页分页签，详情内解锁与升级','加点页改为横行，支持洗点返还','竖屏一键横屏、大屏放大','移除空经验条']],
 ['12-28f',['修复万剑暴击增益不倒计时：放万剑后暴击率/暴伤增益 10 秒后消失']],
 ['12-28e',['<span class="yl">局外天赋重做：万剑 3 层解锁、1.5 倍密度与 10 秒暴击增益</span>','<span class="yl">新增剑气专精（过层保底剑势、满势必发月牙），支持天赋点/遗产双货币升级（上限 10 级）</span>']],
+['12-28d',['<span class="yl">修复按着移动键长按重击后移动键失灵：多指触控改为全局按手指独立追踪，松开重击摇杆不再失灵</span>']],
 ['12-28c',['<span class="yl">伤害飘字取整与暴击弹跳动效、贴图去白边</span>','<span class="yl">新增 3 格剑势、重击擦弹清弹幕、万剑归宗动画升级</span>','<span class="yl">万剑/剑气机制卡限次、竖屏快捷横屏、BGM 改选项</span>']],
 ['12-28b',['万剑按钮换成图标','剑气重画','修复选卡和设置页画面抖动']],
 ['12-28a',['取消经验，改为过层三选一','加点新增回血、荆棘','剑术需通关解锁并购买，新增回风斩月','持续伤害：流血、灼烧蔓延、毒沼','剑气外观重做']],
@@ -475,7 +477,7 @@ function recPage(k){const r=lastRun();
 
 /* ---------- 排行榜（腾讯云 CloudBase，国内直连；连不上静默降级） ---------- */
 const LB_API='https://naked-hamster-d7gzq2klc9c269250.service.tcloudbase.com/leaderboard';
-const LB_VER='2026-12-28r';
+const LB_VER='2026-12-28s';
 let lbDevCache=null;const lbDev=()=>{if(lbDevCache)return lbDevCache;const gen=()=>'d-'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2,14));try{let d=localStorage.getItem('abyss-device')||M.dev;if(!d)d=gen();localStorage.setItem('abyss-device',d);if(M.dev!==d){M.dev=d;saveM()}lbDevCache=d}catch(e){lbDevCache=M.dev||gen()}return lbDevCache};
 const lbEsc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const lbTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -587,7 +589,7 @@ $('pn').addEventListener('click',e=>{
     if(!tOpen(g,i)){const t=TL[g][1][i];if(M.cl<t[2]||M.sh<t[3])return;M.sh-=t[3];M.tsh+=t[3];M.sw=M.sw.slice();M.sw[i]=1}
     M.ts[g]=i;saveM();keep(talPage)}
   else if(b.dataset.w==='home')home();
-  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28r</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
+  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28s</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
   else if(b.dataset.w==='help')panel(page('玩法说明','','<p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p><button class="go" data-tu="begin">重看引导关</button>'));
   else if(b.dataset.w==='rec')recPage();
   else if(b.dataset.w==='lb')lbPage();
@@ -1067,7 +1069,7 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-28r | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-28s | 贴图 '+Object.keys(SPR).length+'/5',
     '热更新: '+(window.AbyssShell?AbyssShell.getUpdateStatus():'网页版（无壳）'),
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
@@ -1277,7 +1279,7 @@ try{start();showReady();resize()}catch(e){crash(e,'boot')}
 /* 网页版增强：SW 热更新检测、存档持久化、苹果主屏幕引导（APK 壳内不跑） */
 (function(){
 if(location.protocol==='file:'||window.AbyssShell)return;
-const CUR='2026-12-28r';
+const CUR='2026-12-28s';
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
