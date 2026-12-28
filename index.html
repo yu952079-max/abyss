@@ -212,7 +212,7 @@ input,textarea,select{touch-action:auto}
 (()=>{
 const W=960,H=540,cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id),TAU=6.283;
 let S=1,ox=0,oy=0,bg=null,hue=265,P,E=[],B=[],K=[],F=[],FX=[],FL=[];
-let floor=1,kills=0,fk=0,boss=null,state='ready',last=0,spT=0,shake=0,flash=0,stop=0,msg='',msgT=0,now=0,dq=-1,upLock=0;window.__abyssVersion='2026-12-28s';window.__abyssState=()=>state;
+let floor=1,kills=0,fk=0,boss=null,state='ready',last=0,spT=0,shake=0,flash=0,stop=0,msg='',msgT=0,now=0,dq=-1,upLock=0;window.__abyssVersion='2026-12-29a';window.__abyssState=()=>state;
 let best=0,sndOn=true;
 const DEF={sh:0,hp:0,dm:0,sp:0,mg:0,rv:0,bn:0,cr:0,lk:0,cd:0,bx:0,th:3,sk2:-1,vb:50,vs:50,shk:1,v9:0,hv:[1,0,0],v8:0,tsp:0,tsh:0,v7:0,sw:[0,0,0],cl:0,ul:0,hl:0,tn:0,sk5:0,pr2:0,tr:0,tr2:0,sk4:0,own:[0],sk3:0,hm:0,hbest:1,cry:0,ts:[0,0,0],ub:[0,0,0],tp:0,u3:0,hq:1,fx:1,dg:0};
 let M=JSON.parse(JSON.stringify(DEF)),Q=1,ft=16,qLock=0,cur='',combo=0,comboT=0;
@@ -239,6 +239,9 @@ const STEP={dm:3,hp:2,sp:3,hl:3,tn:3},oldCost=(k,base,l)=>base+STEP[k]*l;
 const CURVE={dm:[7,1,7.5,10],hp:[5,1,4.45,10],sp:[5,1,6.6,7],hl:[8,1,9,4]},cost=(u,l)=>{const [b,a,c,m]=CURVE[u[0]];return Math.round(l<m?b+a*l:b+a*m+c*(l-m+1))};
 /* 存档迁移：启动与导入存档码后都跑，幂等不重复退 */
 function migrate(){
+  M.id=String(M.id||'').replace(/[<>&"'\s]/g,'').slice(0,8);M.dev=String(M.dev||'').replace(/[^\w-]/g,'').slice(0,64);
+  for(const k in DEF){const d=DEF[k];if(typeof d==='number')M[k]=Number.isFinite(+M[k])?+M[k]:d;else if(Array.isArray(d))M[k]=Array.isArray(M[k])?M[k].map(x=>+x||0):d.slice()}
+  for(const k of ['best','snd','v','cry','u3'])if(k in M)M[k]=+M[k]||0;
   for(const [k,base] of [['cr',30],['bn',20],['lk',40],['rv',80],['cd',30],['bx',60]]){const l=M[k]|0;if(l>0){M.sh+=base*l*(l+1)/2;M[k]=0}}
   if(!M.v7){const l=M.mg|0;M.sh+=10*l+l*(l-1);M.mg=0;M.tp+=3*(M.ub||[]).filter(Boolean).length;M.ub=[0,0,0];M.ts=[-1,0,0];
     M.cl=Math.max((M.best|0)-1,(M.hbest|0)-1,M.u3?2:0,0);M.v7=1}
@@ -388,6 +391,7 @@ const skin=d=>SKINS[(V+d+SKINS.length)%SKINS.length];
 const numText=()=>owns(V)?(V+1)+' / '+SKINS.length:'解锁 8 遗产';
 function preview(i){const has=owns(i);panel(page('皮肤预览','<p>深渊遗产<br><b style="font-size:24px">'+M.sh+'</b></p>','<img class="big" src="'+SKINS[i]+'" alt="">'+(has?'':'<p class="price"><s>原价 10</s> 折扣价 8 遗产</p>')+'<button class="go" data-buy="'+i+'"'+(i===M.sk2||(!has&&M.sh<8)?' disabled':'')+'>'+(i===M.sk2?'使用中':has?'使用':M.sh<8?'遗产不足':'解锁并使用')+'</button>','<button data-w="open">‹ 皮肤</button><button data-x="back">回大厅</button>'))}
 const LOG=[
+['12-29a',['离线时只保留最好的一条待提交成绩','导入存档时过滤异常内容']],
 ['12-28s',['热更新修复：新版下载后在非对局自动应用，提示区分当前页面与待生效版本','补 12-28d 更新日志']],
 ['12-28r',['设置页空白处多指修复，长按不再触发系统图片识别','非战斗状态隐藏重击/万剑/摇杆按钮']],
 ['12-28q',['全局多指触控：界面任意双指点按、面板滚动与点按互不干扰','维护页/设置/大厅/结算多指可用，战斗摇杆+蓄力+万剑+设置可同时操作']],
@@ -477,7 +481,7 @@ function recPage(k){const r=lastRun();
 
 /* ---------- 排行榜（腾讯云 CloudBase，国内直连；连不上静默降级） ---------- */
 const LB_API='https://naked-hamster-d7gzq2klc9c269250.service.tcloudbase.com/leaderboard';
-const LB_VER='2026-12-28s';
+const LB_VER='2026-12-29a';
 let lbDevCache=null;const lbDev=()=>{if(lbDevCache)return lbDevCache;const gen=()=>'d-'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2,14));try{let d=localStorage.getItem('abyss-device')||M.dev;if(!d)d=gen();localStorage.setItem('abyss-device',d);if(M.dev!==d){M.dev=d;saveM()}lbDevCache=d}catch(e){lbDevCache=M.dev||gen()}return lbDevCache};
 const lbEsc=s=>String(s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]));
 const lbTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -488,12 +492,13 @@ async function lbFetch(url,opt){const c=new AbortController(),tm=setTimeout(()=>
 let lbPending=null;
 try{lbPending=JSON.parse(localStorage.getItem('abyss-lb-pending'))}catch(e){}
 function lbSavePending(){try{lbPending?localStorage.setItem('abyss-lb-pending',JSON.stringify(lbPending)):localStorage.removeItem('abyss-lb-pending')}catch(e){}}
+function lbKeep(s){if(!lbPending||s.floor>lbPending.floor||(s.floor===lbPending.floor&&s.time<lbPending.time)){lbPending=s;lbSavePending()}}
 async function lbSubmit(score){
-  if(!M.id){lbPending=score;lbSavePending();return null}
+  if(!M.id){lbKeep(score);return null}
   const body={device:lbDev(),nick:M.id,...score,version:LB_VER};
   try{const d=await lbFetch(LB_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     if(lbPending&&lbPending.floor<=score.floor){lbPending=null;lbSavePending()}lbCacheAt=0;return d}
-  catch(e){lbPending=score;lbSavePending();return null}}
+  catch(e){lbKeep(score);return null}}
 function lbRetry(){if(lbPending&&M.id)lbSubmit(lbPending)}
 let lbCache=null,lbCacheAt=0,lbLoading=null;
 try{const c=JSON.parse(localStorage.getItem('abyss-lb-cache'));if(c&&c.d){lbCache=c.d;lbCacheAt=c.t||0}}catch(e){}
@@ -546,7 +551,7 @@ function die(){if(RUN){RUN.floor=floor;RUN.kills=kills;RUN.end=P.hp<=0?'死于'+
     (P.test?'':M.id?'<p id="lbmsg">成绩提交中…</p>':'<p>填个名字，成绩上排行榜</p><input id="lbnick" maxlength="8" placeholder="你的名字" autocomplete="off"><p class="lbnote">昵称与成绩将存储于中国大陆服务器，用于排行榜展示。</p><button data-lb="join">提交成绩</button><p id="lbmsg"></p>')+
     '<button class="go">再来一次</button>');
   if(!P.test&&M.id)lbSubmit(score).then(d=>{const el=$('lbmsg');if(el)el.textContent=d?'排行榜第 '+d.rank+' 名':'排行榜暂时连不上，成绩已存本地，联网后自动补交'});
-  else if(!P.test){lbPending=score;lbSavePending()}}
+  else if(!P.test)lbKeep(score)}
 let picks=null,upShown=0;
 function upSync(){{const fight=state==='play';if(upSync.f!==fight){upSync.f=fight;$('dash').style.display=fight?'flex':'none';if(!fight){$('ult').style.display='none';$('jb').style.display='none';$('jk').style.display='none'}}const n=fight&&P?Math.min(3,(P.js||0)/100|0):0,d=$('dash');if(n!==upSync.j){upSync.j=n;d.classList.toggle('j2',n===2);d.classList.toggle('j3',n===3)}}$('up').classList.toggle('mid',state==='up');const u=state==='play'&&P&&P.t0===2,ub=$('ult');ub.style.display=u?'block':'none';
   if(u){const mx=Math.max(15,30-(P.um||0)),v=Math.min(mx,P.en);ub.classList.toggle('ready',v>=mx);ub.style.setProperty('--p',v/mx*360+'deg');$('ultn').textContent=v+'/'+mx}
@@ -589,7 +594,7 @@ $('pn').addEventListener('click',e=>{
     if(!tOpen(g,i)){const t=TL[g][1][i];if(M.cl<t[2]||M.sh<t[3])return;M.sh-=t[3];M.tsh+=t[3];M.sw=M.sw.slice();M.sw[i]=1}
     M.ts[g]=i;saveM();keep(talPage)}
   else if(b.dataset.w==='home')home();
-  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-28s</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
+  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-29a</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
   else if(b.dataset.w==='help')panel(page('玩法说明','','<p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p><button class="go" data-tu="begin">重看引导关</button>'));
   else if(b.dataset.w==='rec')recPage();
   else if(b.dataset.w==='lb')lbPage();
@@ -1069,7 +1074,7 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-28s | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-29a | 贴图 '+Object.keys(SPR).length+'/5',
     '热更新: '+(window.AbyssShell?AbyssShell.getUpdateStatus():'网页版（无壳）'),
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
@@ -1279,7 +1284,7 @@ try{start();showReady();resize()}catch(e){crash(e,'boot')}
 /* 网页版增强：SW 热更新检测、存档持久化、苹果主屏幕引导（APK 壳内不跑） */
 (function(){
 if(location.protocol==='file:'||window.AbyssShell)return;
-const CUR='2026-12-28s';
+const CUR='2026-12-29a';
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
