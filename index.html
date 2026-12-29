@@ -212,7 +212,7 @@ input,textarea,select{touch-action:auto}
 (()=>{window.toast=window.toast||function(msg,ms){const d=document.createElement('div');d.textContent=msg;d.style.cssText='position:fixed;z-index:99;left:50%;transform:translateX(-50%);top:14px;background:rgba(18,12,28,.94);border:1px solid #8bd9e877;border-radius:12px;padding:10px 16px;font-size:14px;color:#eeeaf7';document.body.appendChild(d);setTimeout(()=>d.remove(),ms||2600)};
 const W=960,H=540,cv=document.getElementById('c'),ctx=cv.getContext('2d'),$=id=>document.getElementById(id),TAU=6.283;
 let S=1,ox=0,oy=0,bg=null,hue=265,P,E=[],B=[],K=[],F=[],FX=[],FL=[];
-let settled=false,transT=0,floor=1,kills=0,fk=0,boss=null,state='ready',last=0,spT=0,shake=0,flash=0,stop=0,msg='',msgT=0,now=0,dq=-1,upLock=0;window.__abyssVersion='2026-12-29k';window.__abyssState=()=>state;
+let settled=false,transT=0,floor=1,kills=0,fk=0,boss=null,state='ready',last=0,spT=0,shake=0,flash=0,stop=0,msg='',msgT=0,now=0,dq=-1,upLock=0;window.__abyssVersion='2026-12-29l';window.__abyssState=()=>state;
 let best=0,sndOn=true;
 const DEF={sh:0,hp:0,dm:0,sp:0,mg:0,rv:0,bn:0,cr:0,lk:0,cd:0,bx:0,th:3,sk2:-1,vb:50,vs:50,shk:1,v9:0,v10:0,hv:[1,0,0],v8:0,tsp:0,tsh:0,v7:0,sw:[0,0,0],cl:0,ul:0,hl:0,tn:0,sk5:0,pr2:0,tr:0,tr2:0,sk4:0,own:[0],sk3:0,hm:0,hbest:1,cry:0,ts:[0,0,0],ub:[0,0,0],tp:0,u3:0,hq:1,fx:1,dg:0};
 let M=JSON.parse(JSON.stringify(DEF)),Q=1,ft=16,qLock=0,cur='',combo=0,comboT=0;
@@ -500,7 +500,7 @@ function recPage(k){const r=lastRun();
 
 /* ---------- 排行榜（腾讯云 CloudBase，国内直连；连不上静默降级） ---------- */
 const LB_API='https://naked-hamster-d7gzq2klc9c269250.service.tcloudbase.com/leaderboard';
-const LB_VER='2026-12-29k';
+const LB_VER='2026-12-29l';
 let lbDevCache=null;const lbDev=()=>{if(lbDevCache)return lbDevCache;const gen=()=>'d-'+(crypto.randomUUID?crypto.randomUUID().replace(/-/g,''):Date.now().toString(36)+Math.random().toString(36).slice(2,14));try{let d=localStorage.getItem('abyss-device');if(!d){d=M.dev||gen();localStorage.setItem('abyss-device',d)}if(M.dev!==d){M.dev=d;saveM()}lbDevCache=d}catch(e){lbDevCache=M.dev||gen()}return lbDevCache};
 const lbEsc=s=>String(s).replace(/[<>&"'`]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;','`':'&#96;'}[c]));
 const lbTime=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -656,7 +656,7 @@ $('pn').addEventListener('click',e=>{
     if(!tOpen(g,i)){const t=TL[g][1][i];if(M.cl<t[2]||M.sh<t[3])return;M.sh-=t[3];M.tsh+=t[3];M.sw=M.sw.slice();M.sw[i]=1}
     M.ts[g]=i;saveM();keep(talPage)}
   else if(b.dataset.w==='home')home();
-  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-29k</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
+  else if(b.dataset.w==='log')panel(page('更新日志','<p>当前版本<br>2026-12-29l</p>',LOG.map(v=>'<p><b>'+v[0]+'</b><br>'+v[1].join('<br>')+'</p>').join('')));
   else if(b.dataset.w==='help')panel(page('玩法说明','','<p>左半屏拖动移动，角色自动挥剑。按住「重击」蓄力，松开冲斩，途中无敌并留下火焰。电脑用空格。</p><p>清理敌群后击败守层者，进入下一层。</p><button class="go" data-tu="begin">重看引导关</button>'));
   else if(b.dataset.w==='rec')recPage();
   else if(b.dataset.w==='lb')lbPage();
@@ -1170,7 +1170,7 @@ function dgFinish(){
     'JS 绘制 ms: 平均 '+f1(asum(RD,n)/n)+' p95 '+f1(pq(RD,n,.95))+' 最大 '+f1(amx(RD,n)),
     '长任务(>50ms): '+DG.lt+' 次，合计 '+Math.round(DG.ls)+'ms，最长 '+Math.round(DG.lm)+'ms',
     '内存: '+DG.h0+' → '+heapTxt(),
-    '版本 2026-12-29k | 贴图 '+Object.keys(SPR).length+'/5',
+    '版本 2026-12-29l | 贴图 '+Object.keys(SPR).length+'/5',
     '热更新: '+(window.AbyssShell?AbyssShell.getUpdateStatus():'网页版（无壳）'),
     '--- 本局 ---',runText(RUN&&!RUN.end?RUN:null),
     '--- 上一局结束时 ---',runText(lastRun()),
@@ -1312,7 +1312,7 @@ function stHtml(){
   const inGame=ST.from==='play'||ST.from==='pause',tab=ST.tab||0;
   const row=(a,t,r)=>'<button class="row" '+a+'><b>'+t+'</b><em>'+r+'</em></button>';
   const vol=(k,t)=>'<div class="row vol"><b>'+t+'</b><span><button data-vol="'+k+':-10" aria-label="调低">−</button><i>'+M[k]+'%</i><button data-vol="'+k+':10" aria-label="调高">+</button></span></div>';
-  const body=['<div class="row"><b>背景音乐</b><span style="display:flex;gap:6px">'+BGMS.map((b,i)=>'<button data-tr="'+i+'" style="padding:4px 10px;border-radius:999px;font-size:12px;'+(i===M.tr?'background:var(--acc);color:#1c1228;font-weight:700':'')+'">'+b[0]+'</button>').join('')+'</span></div><div data-bgmnote="1" style="cursor:pointer;font-size:11px;color:var(--mute);padding:2px 2px 6px">《水木清华》《水木清华3》声明 ›</div><div id="bgmnote" style="display:none;font-size:11px;line-height:1.7;color:var(--mute);padding:0 2px 6px">《水木清华》、《水木清华3》原作者：sleepyyer，已授权。</div>'+vol('vb','音乐音量')+vol('vs','音效音量'),
+  const body=['<div class="row"><b>背景音乐</b><span data-bgmnote="1" style="cursor:pointer;font-size:11px;color:var(--mute);margin-left:6px">声明 ›</span><span style="display:flex;gap:6px">'+BGMS.map((b,i)=>'<button data-tr="'+i+'" style="padding:4px 10px;border-radius:999px;font-size:12px;'+(i===M.tr?'background:var(--acc);color:#1c1228;font-weight:700':'')+'">'+b[0]+'</button>').join('')+'</span></div><div id="bgmnote" style="display:none;font-size:11px;line-height:1.7;color:var(--mute);padding:0 2px 6px">原作者：sleepyyer，已授权。</div>'+vol('vb','音乐音量')+vol('vs','音效音量'),
     row('data-s="fs"','全屏','›')+row('data-s="shk"','屏幕晃动',sw(M.shk?'开':'关'))+row('data-s="hq"','画质',M.hq?'高':'低')+row('data-s="fx"','光效',M.fx?'高':'低'),
     '<div class="ch">'+TH.map((t,i)=>'<button data-th="'+i+'" style="border:2px solid '+(i===(M.th|0)?t[4]:'transparent')+';background:'+t[2]+'"><b><i style="color:'+t[3]+';font-style:normal">● </i>'+t[5]+'</b></button>').join('')+'</div>',
     row('data-s="upd"','检查更新',(window.AbyssShell?'›':'网页版'))+row('data-s="dg"','性能诊断','›')+row('data-x="exp"','导出存档','›')+row('data-x="imp"','导入存档','›')+(inGame?'':row('data-tu="f8"','测试：从第 8 层开始','不计奖励 ›')+row('data-tu="rename"','修改名字',(M.id||'未设置')+' ›'))];
@@ -1380,7 +1380,7 @@ try{start();showReady();resize()}catch(e){crash(e,'boot')}
 /* 网页版增强：SW 热更新检测、存档持久化、苹果主屏幕引导（APK 壳内不跑） */
 (function(){
 if(location.protocol==='file:'||window.AbyssShell)return;
-const CUR='2026-12-29k';
+const CUR='2026-12-29l';
 const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}catch(e){}
